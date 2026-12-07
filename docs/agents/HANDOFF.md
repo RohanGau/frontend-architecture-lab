@@ -2,12 +2,13 @@
 
 Rolling state of the work. **Overwrite** the sections below at the end of every session (skill: `save-context`); git history keeps the old versions. Keep it under 60 lines.
 
-_Last updated: agent-context setup session._
+_Last updated: 2026-12-07, readiness check._
 
 ## Now
 
 - Repo scaffolded and pushed (`6edee49` on `develop` and `main`): README, ADR-0001, TRACKER, `architecture.mmd` (C4 L1-L2).
-- Agent context added: `AGENTS.md`, `CLAUDE.md`, `docs/agents/`, `.agents/skills/` (7 skills), `docs/curriculum/roadmap.txt`, `scripts/check-agents.mjs`, ADR-0002.
+- Agent context committed and pushed (`42b147c` on `develop` and `main`): `AGENTS.md`, `docs/agents/`, 7 skills, roadmap snapshot, ADR-0002.
+- `rohan-fullstack-lab` `develop` has edge-router, ADR-0002/0003, Caddy proxy, README and `/api-docs.json` committed locally (4 commits, not pushed).
 - Topics in progress: _Pragmatic software architecture_ and _Visualizing frontend architecture (C4)_ (L1-L2 drafted, no topic notes yet).
 
 ## Next
@@ -18,9 +19,8 @@ _Last updated: agent-context setup session._
 
 ## Waiting on the user (production side, not for agents)
 
-- `rohan-fullstack-lab`: uncommitted work on `develop` (edge-router Worker, ADR-0002/0003, `Caddyfile.local`, README). Needs a feature branch and PR.
+- `rohan-fullstack-lab`: push the 4 local `develop` commits (`git push -u origin develop`); pushing deploys stage.
 - Edge-router stage cutover (Cloudflare dashboard steps in `apps/edge-router/README.md` there).
-- Expose a JSON OpenAPI route (`/api-docs.json`) before any lab needs typed API calls.
 
 ## Assumptions made
 
@@ -29,4 +29,4 @@ _Last updated: agent-context setup session._
 
 ## Suggested commit
 
-`docs: add agent context (AGENTS.md, skills, handoff memory)`
+`docs(agents): refresh handoff after readiness check`
