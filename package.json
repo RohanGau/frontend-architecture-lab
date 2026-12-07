@@ -1,0 +1,13 @@
+{
+  "name": "frontend-architecture-lab",
+  "private": true,
+  "description": "Hands-on workbench for the Frontend Architecture Learning Roadmap & Practice Tracker",
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "format": "prettier --write .",
+    "test": "pnpm -r --if-present test"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}

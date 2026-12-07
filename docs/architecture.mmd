@@ -1,0 +1,44 @@
+%% C4 Level 1–2 for the rohangautam.dev ecosystem (rohan-fullstack-lab/docs/adr/0002).
+%% Render: https://mermaid.live or any Markdown viewer with Mermaid support.
+C4Container
+  title Containers — rohangautam.dev
+
+  Person(visitor, "Visitor", "Reads portfolio and blog")
+  Person(operator, "Operator", "Manages content, Google sign-in")
+  Person(learner, "Rohan (learning)", "Runs experiments")
+
+  System_Boundary(edge, "Cloudflare zone rohangautam.dev") {
+    Container(router, "edge-router", "Cloudflare Worker", "Mounts /admin* on the admin Pages project")
+    Container(web, "apps/web", "Next.js 15 on Cloudflare", "rohangautam.dev/*")
+    Container(admin, "apps/admin-panel", "Vite + React 19 SPA, Pages", "rohangautam.dev/admin/*")
+    Container(js, "js-fundamentals", "Vite workbench, Pages", "js.rohangautam.dev")
+    Container(labs, "frontend-architecture-lab", "Per-topic apps, Pages", "labs.rohangautam.dev")
+    ContainerQueue(queue, "email-notifications-queue", "Cloudflare Queues")
+    Container(emailWorker, "apps/worker-email", "Cloudflare Worker", "Sends transactional email")
+    ContainerDb(r2, "R2", "Object storage", "Assets, Next.js incremental cache")
+  }
+
+  System_Boundary(fly, "Fly.io") {
+    Container(api, "apps/api", "Express + TypeScript", "api.rohangautam.dev")
+  }
+
+  ContainerDb(mongo, "MongoDB", "Database")
+  ContainerDb(redis, "Upstash Redis", "Rate limiting, cache")
+  System_Ext(google, "Google Identity Services", "Operator sign-in")
+  System_Ext(resend, "Resend", "Email delivery")
+
+  Rel(visitor, web, "Browses", "HTTPS")
+  Rel(operator, router, "Opens /admin", "HTTPS")
+  Rel(router, admin, "Proxies /admin*", "HTTPS")
+  Rel(learner, labs, "Experiments", "HTTPS")
+  Rel(learner, js, "Explores", "HTTPS")
+  Rel(web, api, "Reads content", "JSON/HTTPS, CORS")
+  Rel(admin, api, "Manages content", "JSON/HTTPS, JWT")
+  Rel(admin, google, "Gets ID token", "GIS")
+  Rel(labs, api, "Reads via OpenAPI-typed client", "JSON/HTTPS")
+  Rel(web, r2, "Incremental cache, assets")
+  Rel(api, mongo, "Reads/writes", "Mongoose")
+  Rel(api, redis, "Rate limits, caches")
+  Rel(api, queue, "Publishes email jobs")
+  Rel(queue, emailWorker, "Delivers batches")
+  Rel(emailWorker, resend, "Sends", "HTTPS")

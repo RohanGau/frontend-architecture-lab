@@ -1,0 +1,31 @@
+# frontend-architecture-lab
+
+Hands-on workbench for the **Frontend Architecture: Learning Roadmap & Practice Tracker**. Experiments live here so they never touch the production repo; real decisions about production go to `rohan-fullstack-lab/docs/adr`.
+
+Place in the ecosystem: [`rohan-fullstack-lab/docs/adr/0002`](https://github.com/RohanGau/rohan-fullstack-lab/blob/develop/docs/adr/0002-multi-repo-verticals-composed-at-the-edge.md) — this repo deploys to `labs.rohangautam.dev` (or `*.pages.dev`), never under a path of the production site.
+
+## Layout
+
+```
+docs/
+  TRACKER.md        # every topic → where its hands-on work lives, and its status
+  architecture.mmd  # C4 Level 1–2 of the rohangautam.dev ecosystem
+  adr/              # decisions about this repo and its experiments
+apps/               # one pnpm workspace app per topic, added when the topic starts
+python/             # non-JS topics (Web Browser Engineering); outside the pnpm workspace
+```
+
+## Rules
+
+1. **Add an app only when you start its topic.** No empty scaffolds (see `docs/adr/0001`).
+2. **Each app is a modular monolith**: domain folders, one public `index.ts` per module, boundary lint rules.
+3. **Talk to production only through contracts**: generate API types from the API's OpenAPI spec (`apps/api/src/swagger`); never import source from another repo. The API serves it only as Swagger UI at `/api-docs` today, so expose a JSON route (e.g. `/api-docs.json`) before the first lab needs typed calls.
+4. **Same-site hygiene**: labs share `rohangautam.dev` with production. Never set cookies with `Domain=.rohangautam.dev`, and keep secrets (e.g. `REPLICATE_API_TOKEN`) server-side in a BFF route.
+
+## Commands
+
+```bash
+pnpm install
+pnpm test     # runs `test` in every app that defines one
+pnpm format
+```

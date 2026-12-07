@@ -1,0 +1,46 @@
+# Practice tracker index
+
+Maps every topic in _Frontend Architecture: Learning Roadmap & Practice Tracker_ to where its hands-on work lives. Rule of thumb: if the exercise improves the real site, do it on a branch of `rohan-fullstack-lab`; if it needs a new runtime, Docker services or a throwaway PoC, it gets its own app here.
+
+Status: `todo` · `in progress` · `done` (link the PR, ADR or app when done).
+
+## Core modules
+
+| #   | Topic                                     | Lives in                                                | Status |
+| --- | ----------------------------------------- | ------------------------------------------------------- | ------ |
+| 1   | Browser internals & rendering pipeline    | `rohan-fullstack-lab/apps/web` (DevTools traces)        | todo   |
+| 2   | Component design & UI architecture        | `rohan-fullstack-lab/apps/admin-panel` (branch)         | todo   |
+| 3   | State management architecture             | `rohan-fullstack-lab/apps/admin-panel` (TanStack Query) | todo   |
+| 4   | Routing, rendering strategies & fetching  | `rohan-fullstack-lab/apps/web` (branch)                 | todo   |
+| 5   | Build systems, bundling & tooling         | `rohan-fullstack-lab/apps/web` (`pnpm web:analyze`)     | todo   |
+| 6   | Performance engineering & Core Web Vitals | `rohan-fullstack-lab/apps/web` (`lighthouserc.json`)    | todo   |
+| 7   | Security, accessibility & testing         | `rohan-fullstack-lab/apps/web` (`security-headers.mjs`) | todo   |
+| 8   | Scalable systems & micro-frontends        | `apps/module-federation-spike` (here)                   | todo   |
+
+## Special topics
+
+| Topic                                            | Lives in                                                                      | Status      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- | ----------- |
+| Pragmatic software architecture ("just enough")  | `docs/` here: drivers + C4 (`architecture.mmd`)                               | in progress |
+| Web Browser Engineering, part 1                  | `python/browser-engineering` (here)                                           | todo        |
+| Birds and frogs                                  | `rohan-fullstack-lab` (audit a real patch, `docs/rfc/RFC-001.md`)             | todo        |
+| Building software is a losing game               | `rohan-fullstack-lab` (`COMPLEXITY_AUDIT.md` for one module)                  | todo        |
+| Astro + shared element / view transitions        | `apps/astro-faux-spa` (here)                                                  | todo        |
+| AI web apps with Replicate, Astro & Preact       | `apps/astro-replicate` (here)                                                 | todo        |
+| Web sustainability & bundle size                 | `rohan-fullstack-lab/apps/web` (bundle + `@tgwf/co2` budget)                  | todo        |
+| Maxi Ferreira synthesis                          | Covered by the Donut, DOM depth, Lighthouse and TanStack DB rows              | todo        |
+| Fundamentals of frontend architecture (4 stages) | `docs/` here (design doc, sequence diagram) + boundary rules in fullstack-lab | todo        |
+| The least worst architecture                     | `docs/` here (`ARD.md`, trade-off sliders, decision matrix)                   | todo        |
+| Visualizing frontend architecture (C4)           | `docs/architecture.mmd` (L1–L2 drafted); L3–L4 for `apps/web` next            | in progress |
+| Modular monoliths & module boundaries            | `rohan-fullstack-lab/apps/admin-panel` (eslint-plugin-boundaries)             | todo        |
+| Lighthouse user flows                            | `rohan-fullstack-lab/apps/web` (Puppeteer + Lighthouse `startFlow`)           | todo        |
+| TanStack DB, local-first sync                    | `apps/local-first-sync` (here, Docker Postgres + ElectricSQL)                 | todo        |
+| Riskstorming & designing for change              | `docs/RISKSTORMING.md` here, over `architecture.mmd`                          | todo        |
+| How deep is your DOM?                            | `rohan-fullstack-lab/apps/web` (measure, flatten, re-measure)                 | todo        |
+| RSC composition & donut components               | `rohan-fullstack-lab/apps/web` (App Router)                                   | todo        |
+
+## Decisions already recorded
+
+- `rohan-fullstack-lab/docs/adr/0002` — repo topology and edge routing (covers _Least Worst Architecture_ step 4 for the ecosystem).
+- `rohan-fullstack-lab/docs/adr/0003` — move `apps/web` off next-on-pages (proposed).
+- `docs/adr/0001` (here) — docs first, one app per topic.
