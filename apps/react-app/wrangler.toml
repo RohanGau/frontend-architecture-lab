@@ -4,7 +4,12 @@
 # no change to rohan-fullstack-lab's edge-router. base_path must match `base` in vite.config.ts.
 name = "react-app"
 compatibility_date = "2026-02-07"
-routes = [{ pattern = "rohangautam.dev/lab/react-app*", zone_name = "rohangautam.dev" }]
+workers_dev = false
+# Two exact patterns, not `react-app*`, so a future `/lab/react-app-v2` is not captured.
+routes = [
+  { pattern = "rohangautam.dev/lab/react-app", zone_name = "rohangautam.dev" },
+  { pattern = "rohangautam.dev/lab/react-app/*", zone_name = "rohangautam.dev" },
+]
 
 [assets]
 base_path = "/lab/react-app"
@@ -13,4 +18,8 @@ not_found_handling = "single-page-application"
 # Stage: `CLOUDFLARE_ENV=stage vite build` (pnpm build:stage), then `wrangler deploy`.
 [env.stage]
 name = "react-app-stage"
-routes = [{ pattern = "stage.rohangautam.dev/lab/react-app*", zone_name = "rohangautam.dev" }]
+workers_dev = false
+routes = [
+  { pattern = "stage.rohangautam.dev/lab/react-app", zone_name = "rohangautam.dev" },
+  { pattern = "stage.rohangautam.dev/lab/react-app/*", zone_name = "rohangautam.dev" },
+]

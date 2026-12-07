@@ -26,7 +26,7 @@ Both end in `wrangler deploy`, which follows `.wrangler/deploy/config.json` to t
 ## Cloudflare setup (one time)
 
 1. `pnpm --filter react-app exec wrangler login` (or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in CI; the token needs **Workers Scripts: Edit**).
-2. Run a first deploy. Wrangler creates the zone routes `rohangautam.dev/lab/react-app*` (stage: `stage.rohangautam.dev/lab/react-app*`); the `rohangautam.dev` zone must be on the same Cloudflare account. The Worker also answers at `https://react-app.<account>.workers.dev/lab/react-app/`.
+2. Run a first deploy. Wrangler creates the zone routes `rohangautam.dev/lab/react-app` and `rohangautam.dev/lab/react-app/*` (stage: same on `stage.rohangautam.dev`); the `rohangautam.dev` zone must be on the same Cloudflare account, and an API token needs **Zone → Workers Routes: Edit** besides **Workers Scripts: Edit**. `workers_dev = false`, so there is no public `*.workers.dev` copy.
 3. **Path, not domain:** the app claims its own route on the zone, so no change to `rohan-fullstack-lab`'s edge-router is needed. Cloudflare picks the most specific route, so this never shadows `/` or `/admin*`.
 4. **Git-connected builds (optional):** in the dashboard, **Workers & Pages → react-app → Settings → Builds**, connect the repo with root directory `apps/react-app`, build command `pnpm install --frozen-lockfile && pnpm build`, deploy command `npx wrangler deploy`.
 
