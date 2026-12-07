@@ -1,0 +1,14 @@
+# Cloudflare Worker with static assets (SPA). Built by @cloudflare/vite-plugin:
+# `vite build` writes dist/ and a generated deploy config that `wrangler deploy` follows.
+name = "react-app"
+compatibility_date = "2026-02-07"
+
+[assets]
+not_found_handling = "single-page-application"
+
+# Stage: `CLOUDFLARE_ENV=stage vite build` (pnpm build:stage), then `wrangler deploy`.
+# To serve on a custom domain, add e.g.
+#   routes = [{ pattern = "react.example.com", custom_domain = true }]
+# to the top level (prod) and to [env.stage] (stage).
+[env.stage]
+name = "react-app-stage"
