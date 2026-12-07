@@ -7,10 +7,15 @@ Place in the ecosystem: [`rohan-fullstack-lab/docs/adr/0002`](https://github.com
 ## Layout
 
 ```
+AGENTS.md           # instructions for coding agents (CLAUDE.md imports it)
+.agents/skills/     # repo skills: start-topic, save-context, write-adr, c4-diagram, ...
 docs/
   TRACKER.md        # every topic → where its hands-on work lives, and its status
   architecture.mmd  # C4 Level 1–2 of the rohangautam.dev ecosystem
   adr/              # decisions about this repo and its experiments
+  agents/           # agent memory: HANDOFF (where we are), PREFERENCES (standing answers), GLOSSARY
+  curriculum/       # snapshot of the roadmap doc
+  topics/           # one learning note per started topic
 apps/               # one pnpm workspace app per topic, added when the topic starts
 python/             # non-JS topics (Web Browser Engineering); outside the pnpm workspace
 ```
@@ -28,4 +33,15 @@ python/             # non-JS topics (Web Browser Engineering); outside the pnpm 
 pnpm install
 pnpm test     # runs `test` in every app that defines one
 pnpm format
+pnpm check    # prettier --check + agent-context validation (skills spec, links)
 ```
+
+## Working with agents
+
+Any agent (Copilot, Claude Code, Codex, Cursor) reads [`AGENTS.md`](AGENTS.md): it starts from [`docs/agents/HANDOFF.md`](docs/agents/HANDOFF.md), never re-asks anything in [`PREFERENCES.md`](docs/agents/PREFERENCES.md), and ends each session with the `save-context` skill. Typical prompts:
+
+- "next topic" or "start the DOM depth topic" → `start-topic`
+- "save context" / "wrap up" → `save-context`
+- "review this" → `staff-review`
+
+Why it is set up this way: [`docs/adr/0002`](docs/adr/0002-agent-context-lives-in-the-repo.md).

@@ -44,3 +44,4 @@ Status: `todo` · `in progress` · `done` (link the PR, ADR or app when done).
 - `rohan-fullstack-lab/docs/adr/0002` — repo topology and edge routing (covers _Least Worst Architecture_ step 4 for the ecosystem).
 - `rohan-fullstack-lab/docs/adr/0003` — move `apps/web` off next-on-pages (proposed).
 - `docs/adr/0001` (here) — docs first, one app per topic.
+- `docs/adr/0002` (here) — agent context lives in the repo (AGENTS.md, `docs/agents/`, `.agents/skills/`).

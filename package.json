@@ -4,6 +4,8 @@
   "description": "Hands-on workbench for the Frontend Architecture Learning Roadmap & Practice Tracker",
   "packageManager": "pnpm@10.14.0",
   "scripts": {
+    "check": "prettier --check . && node scripts/check-agents.mjs",
+    "check:agents": "node scripts/check-agents.mjs",
     "format": "prettier --write .",
     "test": "pnpm -r --if-present test"
   },

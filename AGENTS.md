@@ -1,0 +1,98 @@
+# AGENTS.md
+
+Instructions for any coding agent (Copilot, Claude Code, Codex, Cursor, Gemini) working in this repo. This file is the single source of truth; `CLAUDE.md` only imports it. Humans start at [README.md](README.md).
+
+## What this repo is
+
+The hands-on workbench for Rohan's _Frontend Architecture: Learning Roadmap & Practice Tracker_ (8 core modules, 17 special topics). Its goal is **learning by building and measuring**, so every piece of work ends with written evidence and a takeaway, not just code.
+
+- Curriculum (read-only snapshot): [docs/curriculum/roadmap.txt](docs/curriculum/roadmap.txt). Each topic has a glossary and four "Hands-On Practice Task" steps.
+- Where each topic's work lives, and its status: [docs/TRACKER.md](docs/TRACKER.md).
+- Ecosystem: this repo is one of three (`rohan-fullstack-lab` = production, `js-fundamentals` = pure JS, this = labs). See `rohan-fullstack-lab/docs/adr/0002`.
+
+## Session protocol (do this every time)
+
+**Start:** read these before doing anything else, in order. They exist so you do not have to ask the user what was going on.
+
+1. [docs/agents/HANDOFF.md](docs/agents/HANDOFF.md): where the last session stopped and what is next.
+2. [docs/agents/PREFERENCES.md](docs/agents/PREFERENCES.md): standing answers to questions already asked. Never re-ask one of these.
+3. [docs/TRACKER.md](docs/TRACKER.md), then the topic note in `docs/topics/<slug>.md` if the task is about a topic.
+
+**End:** before you finish, when the user says stop or wrap up, or after any milestone, run the `save-context` skill. If your harness has no skills, follow [.agents/skills/save-context/SKILL.md](.agents/skills/save-context/SKILL.md) by hand.
+
+## Decide, don't ask
+
+Default to acting. When something is ambiguous, check PREFERENCES, the ADRs and the topic note; if still open, pick the option that is smallest and easiest to reverse, write it under **Assumptions** in HANDOFF, and continue.
+
+Ask the user only when the action is:
+
+- destructive or hard to reverse (deleting work, rewriting history, force-push);
+- touching production: `rohan-fullstack-lab` branches `develop`/`main`, Cloudflare/Fly deploys, DNS, secrets;
+- spending money or needing credentials you do not have;
+- a step the curriculum says the user must observe themselves (a DevTools recording, a design session). Prepare everything, then leave a clear "**You:**" instruction in the topic note.
+
+When the user answers a question, record the answer in PREFERENCES so nobody asks it again.
+
+## Layout
+
+```
+AGENTS.md            # this file (canonical); CLAUDE.md imports it
+.agents/skills/      # project skills (Agent Skills spec); .claude/skills is a symlink to it
+docs/
+  agents/            # memory: HANDOFF, PREFERENCES, GLOSSARY
+  curriculum/        # roadmap snapshot (read-only)
+  topics/            # one learning note per started topic (created by start-topic)
+  adr/               # decisions about this repo and its experiments
+  TRACKER.md         # topic index and status
+  architecture.mmd   # C4 L1-L2 of the ecosystem
+apps/<slug>/         # one pnpm workspace app per topic, created only when the topic starts
+python/<slug>/       # non-JS topics, outside the pnpm workspace
+scripts/             # repo tooling (check-agents.mjs)
+```
+
+## Commands
+
+```bash
+pnpm install
+pnpm test           # every app's `test` script
+pnpm format         # prettier --write .
+pnpm check          # prettier --check + check-agents (skills spec, links, memory files)
+```
+
+Run `pnpm check` before you finish. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`.
+
+## Non-negotiable rules
+
+1. **Docs first; an app only when its topic starts** ([ADR-0001](docs/adr/0001-docs-first-one-app-per-topic.md)). No empty scaffolds, no shared packages until two apps need the same code.
+2. **Work goes where TRACKER says.** If a topic lives in `rohan-fullstack-lab`, do the code there on a branch, but its learning note and status still live here.
+3. **Contracts, not source.** Talk to production through its OpenAPI types (`openapi-typescript`); never import code from another repo.
+4. **Same-site hygiene.** Labs share `rohangautam.dev`: never set `Domain=.rohangautam.dev` cookies; secrets stay server-side in a BFF route.
+5. **Evidence over claims.** Any performance, size or accessibility claim needs before and after numbers, the tool used, and the conditions, recorded in the topic note.
+6. **No commits or pushes unless asked.** Finish with a suggested conventional commit message in HANDOFF.
+
+## Coding standards
+
+- **TypeScript** `strict: true` plus `noUncheckedIndexedAccess`, ESM only, no `any` (use `unknown` and narrow). Prettier config in `.prettierrc` is the only formatter.
+- **Modular monolith inside each app:** `src/modules/<domain>/` with one public `index.ts`; other modules import only that file; no cycles. Enforce with dependency-cruiser (skill: `module-boundaries`).
+- **State:** server state in a query cache (TanStack Query/DB), UI state local to the component that owns it; lift only when two siblings need it. No global store by default.
+- **Components:** composition over configuration (children/slots, compound components) instead of boolean-prop explosions. React Server Components by default where available; push `'use client'` to small leaves ("donut" pattern).
+- **Edges:** wrap every external system (HTTP API, storage, AI provider) in one adapter module so it can be faked in tests (ports and adapters).
+- **Tests:** Vitest for TS, Playwright for browser flows, `unittest` for Python. Test a module through its public `index.ts`, not its internals.
+- **Accessibility and performance are part of done:** semantic HTML, labelled inputs, keyboard path; no new long task over 50 ms without a note explaining why.
+- **Small and reversible:** prefer the least worst option that can be undone; record the trade-off in an ADR when an alternative was seriously considered.
+
+## Skills in this repo
+
+| Skill                                                          | Use when                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [start-topic](.agents/skills/start-topic/SKILL.md)             | Beginning or resuming a curriculum topic                         |
+| [save-context](.agents/skills/save-context/SKILL.md)           | Ending a session or after a milestone                            |
+| [write-adr](.agents/skills/write-adr/SKILL.md)                 | A decision with real alternatives was made                       |
+| [c4-diagram](.agents/skills/c4-diagram/SKILL.md)               | Drawing or updating architecture diagrams                        |
+| [module-boundaries](.agents/skills/module-boundaries/SKILL.md) | Creating an app or module, or enforcing import rules             |
+| [perf-audit](.agents/skills/perf-audit/SKILL.md)               | Measuring DOM depth, Core Web Vitals, bundle size, Lighthouse    |
+| [staff-review](.agents/skills/staff-review/SKILL.md)           | Reviewing a topic's output, a design or a proposal before "done" |
+
+## Writing style
+
+Short sentences, concrete nouns, numbers over adjectives. No marketing words. Link files with relative paths. Avoid em-dashes; use a comma, colon or a new sentence.
