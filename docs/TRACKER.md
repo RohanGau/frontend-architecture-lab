@@ -46,3 +46,8 @@ Status: `todo` · `in progress` · `done` (link the PR, ADR or app when done).
 - `docs/adr/0001` (here) — docs first, one app per topic.
 - `docs/adr/0002` (here) — agent context lives in the repo (AGENTS.md, `docs/agents/`, `.agents/skills/`).
 - `docs/adr/0003` (here) — husky hooks (pre-commit, commit-msg, pre-push) and CI on GitHub Actions and GitLab.
+- `docs/adr/0004` (here) — labs mount at `rohangautam.dev/lab/<app>/` via per-app zone routes; same-origin risk accepted. Amends `rohan-fullstack-lab/docs/adr/0002`.
+
+## Apps not yet tied to a topic
+
+- `apps/react-app` — React 19 + Vite SPA, reference app for the `/lab/<app>/` mount (ADR-0004).

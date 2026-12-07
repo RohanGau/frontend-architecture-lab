@@ -2,13 +2,17 @@
 
 Hands-on workbench for the **Frontend Architecture: Learning Roadmap & Practice Tracker**. Experiments live here so they never touch the production repo; real decisions about production go to `rohan-fullstack-lab/docs/adr`.
 
-Place in the ecosystem: [`rohan-fullstack-lab/docs/adr/0002`](https://github.com/RohanGau/rohan-fullstack-lab/blob/develop/docs/adr/0002-multi-repo-verticals-composed-at-the-edge.md) — this repo deploys to `labs.rohangautam.dev` (or `*.pages.dev`), never under a path of the production site.
+Place in the ecosystem: [`rohan-fullstack-lab/docs/adr/0002`](https://github.com/RohanGau/rohan-fullstack-lab/blob/develop/docs/adr/0002-multi-repo-verticals-composed-at-the-edge.md), amended by [`docs/adr/0004`](docs/adr/0004-labs-mount-under-lab-path.md): each app here deploys as its own Cloudflare Worker at `rohangautam.dev/lab/<app>/`, claiming its own zone route, so adding a lab never touches the production repo.
 
 ## Layout
 
 ```
 AGENTS.md           # instructions for coding agents (CLAUDE.md imports it)
 .agents/skills/     # repo skills: start-topic, save-context, write-adr, c4-diagram, ...
+.husky/             # git hooks: pre-commit, commit-msg, pre-push (ADR-0003)
+.github/workflows/  # CI on GitHub Actions
+.gitlab-ci.yml      # same CI on GitLab; keep both in step
+scripts/            # repo tooling: check-agents, check-commit-msg, run-affected
 docs/
   TRACKER.md        # every topic → where its hands-on work lives, and its status
   architecture.mmd  # C4 Level 1–2 of the rohangautam.dev ecosystem
@@ -17,6 +21,7 @@ docs/
   curriculum/       # snapshot of the roadmap doc
   topics/           # one learning note per started topic
 apps/               # one pnpm workspace app per topic, added when the topic starts
+  react-app/        # React 19 + Vite SPA on a Cloudflare Worker (see its README)
 python/             # non-JS topics (Web Browser Engineering); outside the pnpm workspace
 ```
 
@@ -26,6 +31,7 @@ python/             # non-JS topics (Web Browser Engineering); outside the pnpm 
 2. **Each app is a modular monolith**: domain folders, one public `index.ts` per module, boundary lint rules.
 3. **Talk to production only through contracts**: generate API types from the API's OpenAPI spec (`apps/api/src/swagger`); never import source from another repo. The API serves it only as Swagger UI at `/api-docs` today, so expose a JSON route (e.g. `/api-docs.json`) before the first lab needs typed calls.
 4. **Same-site hygiene**: labs share `rohangautam.dev` with production. Never set cookies with `Domain=.rohangautam.dev`, and keep secrets (e.g. `REPLICATE_API_TOKEN`) server-side in a BFF route.
+5. **Make every app hook- and CI-ready**: give it `typecheck`, `lint`, `test` and `build` scripts. Hooks and CI pick it up with no further config.
 
 ## Commands
 
