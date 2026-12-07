@@ -28,5 +28,6 @@ Answers to questions that have already been asked or decided. Agents: check here
 
 - Learning mode is **pair**: agents do setup, automation, measurement scripts and the write-up; steps that need a human to observe (DevTools recordings, riskstorming) get prepared and handed over with a "**You:**" line.
 - Commits: conventional commits (`docs:`, `feat(<slug>):`, `fix(<slug>):`, `chore:`). Agents suggest the message; the user commits and pushes to `develop` and `main`.
+- Quality gates: husky hooks (pre-commit, commit-msg, pre-push) and CI on **both** GitHub Actions and GitLab CI, kept identical (ADR-0003). New apps name their scripts `typecheck`, `lint`, `test`, `build`.
 - Branches: `develop` is the working branch, `main` mirrors it. Topic work in other repos uses `topic/<slug>` branches.
 - Explanations: lead with the trade-off and the number, keep it short; the user reads like a staff engineer.

@@ -2,12 +2,14 @@
 
 Rolling state of the work. **Overwrite** the sections below at the end of every session (skill: `save-context`); git history keeps the old versions. Keep it under 60 lines.
 
-_Last updated: 2026-12-07, readiness check._
+_Last updated: 2026-12-08, hooks and CI._
 
 ## Now
 
 - Repo scaffolded and pushed (`6edee49` on `develop` and `main`): README, ADR-0001, TRACKER, `architecture.mmd` (C4 L1-L2).
 - Agent context committed and pushed (`42b147c` on `develop` and `main`): `AGENTS.md`, `docs/agents/`, 7 skills, roadmap snapshot, ADR-0002.
+- `apps/react-app` exists (commit `2a4af8f`).
+- Uncommitted: husky hooks (`.husky/`, `lint-staged.config.mjs`, `scripts/run-affected.mjs`, `scripts/check-commit-msg.mjs`), CI (`.github/workflows/ci.yml`, `.gitlab-ci.yml`), root scripts `typecheck`/`lint`/`build`/`verify`, ADR-0003.
 - `rohan-fullstack-lab` `develop` has edge-router, ADR-0002/0003, Caddy proxy, README and `/api-docs.json` committed locally (4 commits, not pushed).
 - Topics in progress: _Pragmatic software architecture_ and _Visualizing frontend architecture (C4)_ (L1-L2 drafted, no topic notes yet).
 
@@ -26,7 +28,9 @@ _Last updated: 2026-12-07, readiness check._
 
 - Skills live in `.agents/skills/`; `.claude/skills` is a symlink so Claude Code sees the same files (ADR-0002).
 - The roadmap snapshot is the user's own document; the Google Doc stays the master copy.
+- "Action for gitlab" was read as: CI on both GitHub Actions and GitLab CI (remote is GitHub; one extra file is cheap to drop).
+- No GitLab remote is configured here; `.gitlab-ci.yml` is untested on a runner.
 
 ## Suggested commit
 
-`docs(agents): refresh handoff after readiness check`
+`chore: add husky hooks and GitHub/GitLab CI (ADR-0003)`

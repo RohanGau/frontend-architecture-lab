@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+// Runs package scripts only in the apps a change touches, so hooks stay fast as apps pile up.
+// Usage: node scripts/run-affected.mjs (--staged | --upstream | --all) <script> [<script>...]
+//   --staged    apps with staged files (pre-commit)
+//   --upstream  apps changed between the upstream branch and HEAD (pre-push); all apps if none
+//   --all       every app
+// Root-level dependency or workspace changes count as "every app". Scripts an app lacks are skipped.
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const [mode, ...scripts] = process.argv.slice(2);
+if (!['--staged', '--upstream', '--all'].includes(mode ?? '') || scripts.length === 0) {
+  console.error('usage: run-affected.mjs (--staged | --upstream | --all) <script>...');
+  process.exit(2);
+}
+
+const git = (args) => {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  return r.status === 0 ? r.stdout.split('\n').filter(Boolean) : null;
+};
+
+const appsDir = join(root, 'apps');
+const apps = existsSync(appsDir)
+  ? readdirSync(appsDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && existsSync(join(appsDir, d.name, 'package.json')))
+      .map((d) => ({
+        dir: d.name,
+        pkg: JSON.parse(readFileSync(join(appsDir, d.name, 'package.json'), 'utf8')),
+      }))
+  : [];
+
+const GLOBAL = new Set(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.prettierrc']);
+
+let files = null;
+if (mode === '--staged') files = git(['diff', '--cached', '--name-only', '--diff-filter=ACMR']);
+if (mode === '--upstream') files = git(['diff', '--name-only', '@{upstream}...HEAD']);
+
+const everything = mode === '--all' || files === null || files.some((f) => GLOBAL.has(f));
+const targets = everything
+  ? apps
+  : apps.filter(({ dir }) => files.some((f) => f.startsWith(`apps/${dir}/`)));
+
+if (targets.length === 0) {
+  console.log('run-affected: no app changed, nothing to run.');
+  process.exit(0);
+}
+
+for (const { dir, pkg } of targets) {
+  for (const script of scripts) {
+    if (!pkg.scripts?.[script]) continue;
+    console.log(`\n> ${pkg.name ?? dir}: ${script}`);
+    const r = spawnSync('pnpm', ['--filter', pkg.name ?? `./apps/${dir}`, 'run', script], {
+      cwd: root,
+      stdio: 'inherit',
+    });
+    if (r.status !== 0) {
+      console.error(`\nrun-affected: "${script}" failed in apps/${dir}.`);
+      process.exit(r.status ?? 1);
+    }
+  }
+}

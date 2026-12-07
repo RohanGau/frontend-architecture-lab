@@ -1,0 +1,2 @@
+pnpm check
+node scripts/run-affected.mjs --upstream typecheck lint test build
