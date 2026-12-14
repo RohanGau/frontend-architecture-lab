@@ -21,6 +21,8 @@ pnpm --filter react-app lint
 | Stage       | `react-app-stage` | `pnpm --filter react-app deploy:stage` (builds with `CLOUDFLARE_ENV=stage`) |
 | Production  | `react-app`       | `pnpm --filter react-app deploy:prod`                                       |
 
+Normally you don't deploy by hand: a push to `develop` deploys stage and a merge to `main` deploys production from GitHub Actions ([ADR-0006](../../docs/adr/0006-deploy-from-ci-by-branch.md)). Locally, `pnpm lab:deploy --stage` (then `--prod`) runs this app's checks, deploys it only if they pass, and lists it on the `/lab/` hub from its `lab` manifest in `package.json` ([ADR-0005](../../docs/adr/0005-lab-hub-and-gated-manual-deploy.md)). The commands above deploy this app alone and do not update the hub.
+
 Both end in `wrangler deploy`, which follows `.wrangler/deploy/config.json` to the generated `dist/wrangler.json`. Check what will ship without deploying: `pnpm --filter react-app build && pnpm --filter react-app exec wrangler deploy --dry-run`.
 
 ## Cloudflare setup (one time)
@@ -28,7 +30,7 @@ Both end in `wrangler deploy`, which follows `.wrangler/deploy/config.json` to t
 1. `pnpm --filter react-app exec wrangler login` (or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in CI; the token needs **Workers Scripts: Edit**).
 2. Run a first deploy. Wrangler creates the zone routes `rohangautam.dev/lab/react-app` and `rohangautam.dev/lab/react-app/*` (stage: same on `stage.rohangautam.dev`); the `rohangautam.dev` zone must be on the same Cloudflare account, and an API token needs **Zone → Workers Routes: Edit** besides **Workers Scripts: Edit**. `workers_dev = false`, so there is no public `*.workers.dev` copy.
 3. **Path, not domain:** the app claims its own route on the zone, so no change to `rohan-fullstack-lab`'s edge-router is needed. Cloudflare picks the most specific route, so this never shadows `/` or `/admin*`.
-4. **Git-connected builds (optional):** in the dashboard, **Workers & Pages → react-app → Settings → Builds**, connect the repo with root directory `apps/react-app`, build command `pnpm install --frozen-lockfile && pnpm build`, deploy command `npx wrangler deploy`.
+4. Do not connect Git builds in the dashboard: GitHub Actions deploys (ADR-0006).
 
 ## Configuration notes
 

@@ -9,3 +9,4 @@ __pycache__/
 .venv/
 *.report.html
 .DS_Store
+worker-configuration.d.ts
