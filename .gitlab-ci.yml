@@ -1,6 +1,6 @@
 # GitLab CI mirror of .github/workflows/ci.yml. Keep the two in step.
 default:
-  image: node:24
+  image: node:24 # keep in step with .nvmrc
   interruptible: true
   cache:
     key:

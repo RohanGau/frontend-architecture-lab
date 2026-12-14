@@ -23,6 +23,8 @@ Answers to questions that have already been asked or decided. Agents: check here
 - ADR numbering: this repo's own sequence (`docs/adr/NNNN-title.md`). When the curriculum names a file like `docs/adr/003-designing-for-change.md`, use the next number here instead.
 - Files the curriculum asks for (`RISKSTORMING.md`, `ARD.md`, `COMPLEXITY_AUDIT.md`): put them in `docs/` here unless they are about one production module, then in that repo's `docs/`.
 - Deploys: each app is a Cloudflare Worker at `rohangautam.dev/lab/<app>/` (stage `stage.rohangautam.dev/lab/<app>/`) via its own zone route; never via a subdomain or the production edge-router (ADR-0004).
+- Cloudflare deploys: **manual**, the user runs them (`wrangler login` OAuth, then `pnpm lab:deploy --stage`, then `--prod`); no deploy from CI, no Cloudflare token in CI. Agents prepare config, then verify the live URLs with curl after each (ADR-0005).
+- `/lab` behaviour: `/lab/` is an index of apps that passed their checks and deployed; apps opt in with a `lab` manifest in `package.json`.
 - Same-origin risk of `/lab/*` (labs can read `/admin` storage, including its refresh token) is **accepted** by the owner; hardening admin token storage is a separate, later task. Do not re-raise it as a blocker.
 
 ## Ways of working

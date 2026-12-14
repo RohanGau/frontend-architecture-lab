@@ -21,5 +21,5 @@ Each app in `apps/<app>` is its own Cloudflare Worker (static assets, or SSR whe
 - Guardrails until then: prefix storage keys with `lab:<app>:`; register Service Workers only with scope `/lab/<app>/`; no third-party script without a CSP entry; keep tokens and secrets out of the browser (BFF route).
 - API calls from labs pass CORS for free (`https://rohangautam.dev` is already allowed), so a lab bug can hit the production API as a first-party origin.
 - Every new framework needs base-path setup (Vite/Astro `base`, Next.js `basePath`); some dev servers and libraries assume `/`.
-- Nothing serves `rohangautam.dev/lab` itself yet; an index needs either a page in `apps/web` or a `lab-index` Worker here.
+- `rohangautam.dev/lab` itself is served by `apps/lab-hub` (ADR-0005).
 - Labs that cannot run on a Worker (Docker, ElectricSQL, Python) stay local.

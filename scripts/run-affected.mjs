@@ -32,7 +32,14 @@ const apps = existsSync(appsDir)
       }))
   : [];
 
-const GLOBAL = new Set(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.prettierrc']);
+const GLOBAL = new Set([
+  'package.json',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+  'tsconfig.base.json',
+  '.nvmrc',
+  '.prettierrc',
+]);
 
 let files = null;
 if (mode === '--staged') files = git(['diff', '--cached', '--name-only', '--diff-filter=ACMR']);

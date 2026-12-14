@@ -1,2 +1,12 @@
 packages:
   - 'apps/*'
+
+# One version per shared tool across every app. Apps reference these as "catalog:".
+# Add a tool here once a second app needs it; app-specific deps stay in the app.
+catalog:
+  '@eslint/js': ^9.39.5
+  eslint: ^9.39.5
+  typescript: ^5.9.3
+  typescript-eslint: ^8.75.0
+  vitest: ^5.1.2
+  wrangler: ^4.171.1

@@ -1,0 +1,27 @@
+# Owns rohangautam.dev/lab and every /lab/... path that no lab app claims (docs/adr/0005).
+# Lab apps declare /lab/<app> and /lab/<app>/*, which are more specific, so Cloudflare sends
+# their traffic to them, never here. No assets: the Worker renders two small HTML pages.
+name = "lab-hub"
+main = "src/worker.ts"
+compatibility_date = "2026-02-07"
+workers_dev = false
+# Two exact patterns, not `/lab*`, so `/labs` or `/laboratory` stay with apps/web.
+routes = [
+  { pattern = "rohangautam.dev/lab", zone_name = "rohangautam.dev" },
+  { pattern = "rohangautam.dev/lab/*", zone_name = "rohangautam.dev" },
+]
+
+# Overwritten by `pnpm lab:deploy` with the apps that passed their checks and deployed.
+[vars]
+LAB_APPS = "[]"
+
+[env.stage]
+name = "lab-hub-stage"
+workers_dev = false
+routes = [
+  { pattern = "stage.rohangautam.dev/lab", zone_name = "rohangautam.dev" },
+  { pattern = "stage.rohangautam.dev/lab/*", zone_name = "rohangautam.dev" },
+]
+
+[env.stage.vars]
+LAB_APPS = "[]"

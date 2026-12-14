@@ -12,7 +12,10 @@ AGENTS.md           # instructions for coding agents (CLAUDE.md imports it)
 .husky/             # git hooks: pre-commit, commit-msg, pre-push (ADR-0003)
 .github/workflows/  # CI on GitHub Actions
 .gitlab-ci.yml      # same CI on GitLab; keep both in step
-scripts/            # repo tooling: check-agents, check-commit-msg, run-affected
+scripts/            # repo tooling: check-agents, check-labs, lab-deploy, check-commit-msg, run-affected
+pnpm-workspace.yaml # workspace globs + catalog (one version of each shared dev tool)
+tsconfig.base.json  # strict TypeScript settings every app extends
+.nvmrc              # Node version for local and CI (GitLab image node:24 must match)
 docs/
   TRACKER.md        # every topic → where its hands-on work lives, and its status
   architecture.mmd  # C4 Level 1–2 of the rohangautam.dev ecosystem
@@ -22,6 +25,7 @@ docs/
   topics/           # one learning note per started topic
 apps/               # one pnpm workspace app per topic, added when the topic starts
   react-app/        # React 19 + Vite SPA on a Cloudflare Worker (see its README)
+  lab-hub/          # Worker owning /lab: index of published labs and the /lab 404 (ADR-0005)
 python/             # non-JS topics (Web Browser Engineering); outside the pnpm workspace
 ```
 
