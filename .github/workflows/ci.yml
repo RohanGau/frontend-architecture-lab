@@ -5,9 +5,10 @@ on:
     branches: [develop, main]
   pull_request:
 
+# Superseded PR runs are cancelled; pushes to develop/main are not, so a deploy never stops halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -32,3 +33,31 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+
+  # ADR-0006: develop deploys stage, main deploys production, only after `verify` passes.
+  # Secrets live in the GitHub Environment, which only the matching branch can use.
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'stage' }}
+      url: ${{ github.ref == 'refs/heads/main' && 'https://rohangautam.dev/lab/' || 'https://stage.rohangautam.dev/lab/' }}
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Gated deploy of every lab app, then the /lab hub
+        run: pnpm lab:deploy ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}

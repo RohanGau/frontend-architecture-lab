@@ -48,6 +48,7 @@ Status: `todo` · `in progress` · `done` (link the PR, ADR or app when done).
 - `docs/adr/0003` (here) — husky hooks (pre-commit, commit-msg, pre-push) and CI on GitHub Actions and GitLab.
 - `docs/adr/0004` (here) — labs mount at `rohangautam.dev/lab/<app>/` via per-app zone routes; same-origin risk accepted. Amends `rohan-fullstack-lab/docs/adr/0002`.
 - `docs/adr/0005` (here) — `apps/lab-hub` owns `/lab`; apps opt in with a `lab` manifest; `pnpm lab:deploy` publishes only apps whose checks pass.
+- `docs/adr/0006` (here) — CI deploys by branch (`develop` → stage, `main` → production) through GitHub Environments; `main` protected.
 
 ## Apps not yet tied to a topic
 

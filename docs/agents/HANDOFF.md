@@ -2,7 +2,7 @@
 
 Rolling state of the work. **Overwrite** the sections below at the end of every session (skill: `save-context`); git history keeps the old versions. Keep it under 60 lines.
 
-_Last updated: 2026-12-14, lab hub + gated `lab:deploy` (ADR-0005) and monorepo hygiene done, not deployed yet._
+_Last updated: 2026-12-14, CI deploy by branch + branch protection script (ADR-0006), awaiting secrets._
 
 ## Now
 
@@ -12,6 +12,7 @@ _Last updated: 2026-12-14, lab hub + gated `lab:deploy` (ADR-0005) and monorepo 
 - Verified: `pnpm verify` passes; hub tests 5/5; `wrangler dev` curl gave 308, 200 with list, 404; `check-labs` catches a wrong `base`, `workers_dev = true` and a `react-app*` route; `pnpm lab:deploy --stage --dry-run` and `--prod --dry-run` both pass (react-app built as `react-app-stage` for stage).
 - Review fixes: `lab:deploy` pins `CLOUDFLARE_ENV` (a stale shell value can no longer send `--prod` to stage) and rejects unknown flags; `check-labs` reads `base_path` only from `[assets]` and fails any non-manifest app claiming a `/lab` route.
 - Monorepo hygiene: pnpm `catalog:` for shared dev tools, root `tsconfig.base.json`, `.nvmrc` (CI reads it), root `engines`, hub types from `wrangler types`. `pnpm verify` and frozen install pass.
+- CI `deploy` job (after `verify`): `develop` → `lab:deploy --stage`, `main` → `--prod`, via GitHub Environments. `scripts/setup-github.sh` creates them and protects `main`/`develop`. actionlint passes. Not active until secrets are set.
 - Topics in progress: _Pragmatic software architecture_ and _C4_ (no topic notes yet).
 
 ## Next
@@ -23,9 +24,10 @@ _Last updated: 2026-12-14, lab hub + gated `lab:deploy` (ADR-0005) and monorepo 
 
 ## Waiting on the user (production side, not for agents)
 
-- **You:** `pnpm lab:deploy --stage`, check `https://stage.rohangautam.dev/lab/`, then `pnpm lab:deploy --prod`.
-- Fast-forward `main` to `develop`; amend the labs row in `rohan-fullstack-lab/docs/adr/0002` to point at ADR-0004/0005.
-- Edge-router stage cutover, if not already done.
+- Done 2026-12-14: `setup-github.sh` applied (Environments `stage`→develop, `production`→main; `main` PR + `verify`; `develop` no force/delete); `CLOUDFLARE_ACCOUNT_ID` set in both.
+- **You:** create a Cloudflare API token (Account → Workers Scripts: Edit; Zone `rohangautam.dev` → Workers Routes: Edit), then `gh secret set CLOUDFLARE_API_TOKEN --env stage` and `--env production`.
+- Then a push to `develop` deploys stage; open a PR `develop` → `main` to deploy production (also catches `main` up).
+- Amend the labs row in `rohan-fullstack-lab/docs/adr/0002` to point at ADR-0004/0005/0006.
 
 ## Assumptions made
 
@@ -36,4 +38,4 @@ _Last updated: 2026-12-14, lab hub + gated `lab:deploy` (ADR-0005) and monorepo 
 
 ## Suggested commit
 
-`feat(lab-hub): add /lab hub, gated lab:deploy and shared workspace config`
+`ci(deploy): deploy labs from GitHub Actions by branch and protect main`

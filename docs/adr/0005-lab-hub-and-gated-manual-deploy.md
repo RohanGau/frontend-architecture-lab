@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: accepted, deploy trigger amended by 0006
 ---
 
 # A lab hub owns /lab, and only apps that pass their checks get published
+
+> Amended by [ADR-0006](0006-deploy-from-ci-by-branch.md): `lab:deploy` now runs from CI on push to `develop` (stage) and `main` (production). The manual run stays for hotfixes.
 
 Follows ADR-0004. Drivers: `/lab` itself must be a real page listing the labs; any new `apps/<app>` must appear there without a change in `rohan-fullstack-lab`; an app is published only after its checks and build pass; deploys stay in the owner's hands (decided 2026-12-14).
 

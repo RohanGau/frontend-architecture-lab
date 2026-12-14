@@ -27,7 +27,7 @@ Default to acting. When something is ambiguous, check PREFERENCES, the ADRs and 
 Ask the user only when the action is:
 
 - destructive or hard to reverse (deleting work, rewriting history, force-push);
-- touching production: `rohan-fullstack-lab` branches `develop`/`main`, Cloudflare/Fly deploys, DNS, secrets;
+- touching production: `rohan-fullstack-lab` branches `develop`/`main`, Cloudflare/Fly deploys, DNS, secrets. In this repo a push to `develop` deploys stage and a merge to `main` deploys production (ADR-0006);
 - spending money or needing credentials you do not have;
 - a step the curriculum says the user must observe themselves (a DevTools recording, a design session). Prepare everything, then leave a clear "**You:**" instruction in the topic note.
 
@@ -63,7 +63,7 @@ pnpm verify         # check + typecheck + lint + test + build across every app (
 
 Run `pnpm verify` before you finish. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`. To be covered by hooks and CI, an app names its scripts `typecheck`, `lint`, `test`, `build` (missing ones are skipped).
 
-Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` formats staged files and runs `typecheck` + `lint` in touched apps; `commit-msg` requires a conventional commit (`type(slug): subject`); `pre-push` runs `pnpm check` plus `typecheck`, `lint`, `test`, `build` in changed apps. Never bypass with `--no-verify`. CI is the same set on GitHub Actions (`.github/workflows/ci.yml`) and GitLab CI (`.gitlab-ci.yml`); change both together.
+Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` formats staged files and runs `typecheck` + `lint` in touched apps; `commit-msg` requires a conventional commit (`type(slug): subject`); `pre-push` runs `pnpm check` plus `typecheck`, `lint`, `test`, `build` in changed apps. Never bypass with `--no-verify`. CI is the same set on GitHub Actions (`.github/workflows/ci.yml`) and GitLab CI (`.gitlab-ci.yml`); change both together. Only GitHub deploys: its `deploy` job runs `pnpm lab:deploy` after `verify` on `develop` (stage) and `main` (production) ([ADR-0006](docs/adr/0006-deploy-from-ci-by-branch.md)).
 
 ## Non-negotiable rules
 

@@ -10,9 +10,9 @@ Place in the ecosystem: [`rohan-fullstack-lab/docs/adr/0002`](https://github.com
 AGENTS.md           # instructions for coding agents (CLAUDE.md imports it)
 .agents/skills/     # repo skills: start-topic, save-context, write-adr, c4-diagram, ...
 .husky/             # git hooks: pre-commit, commit-msg, pre-push (ADR-0003)
-.github/workflows/  # CI on GitHub Actions
+.github/workflows/  # CI on GitHub Actions; deploys develop → stage, main → production (ADR-0006)
 .gitlab-ci.yml      # same CI on GitLab; keep both in step
-scripts/            # repo tooling: check-agents, check-labs, lab-deploy, check-commit-msg, run-affected
+scripts/            # repo tooling: check-agents, check-labs, lab-deploy, setup-github, check-commit-msg, run-affected
 pnpm-workspace.yaml # workspace globs + catalog (one version of each shared dev tool)
 tsconfig.base.json  # strict TypeScript settings every app extends
 .nvmrc              # Node version for local and CI (GitLab image node:24 must match)
