@@ -1,0 +1,2 @@
+pnpm exec lint-staged
+node scripts/run-affected.mjs --staged typecheck lint

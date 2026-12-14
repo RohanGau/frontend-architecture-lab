@@ -22,11 +22,13 @@ Answers to questions that have already been asked or decided. Agents: check here
 - Learning notes always live here in `docs/topics/<slug>.md`, even when the code is in another repo.
 - ADR numbering: this repo's own sequence (`docs/adr/NNNN-title.md`). When the curriculum names a file like `docs/adr/003-designing-for-change.md`, use the next number here instead.
 - Files the curriculum asks for (`RISKSTORMING.md`, `ARD.md`, `COMPLEXITY_AUDIT.md`): put them in `docs/` here unless they are about one production module, then in that repo's `docs/`.
-- Deploys: labs go to `labs.rohangautam.dev` or `*.pages.dev`, never under a path of the production site.
+- Deploys: each app is a Cloudflare Worker at `rohangautam.dev/lab/<app>/` (stage `stage.rohangautam.dev/lab/<app>/`) via its own zone route; never via a subdomain or the production edge-router (ADR-0004).
+- Same-origin risk of `/lab/*` (labs can read `/admin` storage, including its refresh token) is **accepted** by the owner; hardening admin token storage is a separate, later task. Do not re-raise it as a blocker.
 
 ## Ways of working
 
 - Learning mode is **pair**: agents do setup, automation, measurement scripts and the write-up; steps that need a human to observe (DevTools recordings, riskstorming) get prepared and handed over with a "**You:**" line.
 - Commits: conventional commits (`docs:`, `feat(<slug>):`, `fix(<slug>):`, `chore:`). Agents suggest the message; the user commits and pushes to `develop` and `main`.
+- Quality gates: husky hooks (pre-commit, commit-msg, pre-push) and CI on **both** GitHub Actions and GitLab CI, kept identical (ADR-0003). New apps name their scripts `typecheck`, `lint`, `test`, `build`.
 - Branches: `develop` is the working branch, `main` mirrors it. Topic work in other repos uses `topic/<slug>` branches.
 - Explanations: lead with the trade-off and the number, keep it short; the user reads like a staff engineer.

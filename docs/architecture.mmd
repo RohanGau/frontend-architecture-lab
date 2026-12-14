@@ -12,7 +12,7 @@ C4Container
     Container(web, "apps/web", "Next.js 15 on Cloudflare", "rohangautam.dev/*")
     Container(admin, "apps/admin-panel", "Vite + React 19 SPA, Pages", "rohangautam.dev/admin/*")
     Container(js, "js-fundamentals", "Vite workbench, Pages", "js.rohangautam.dev")
-    Container(labs, "frontend-architecture-lab", "Per-topic apps, Pages", "labs.rohangautam.dev")
+    Container(labs, "frontend-architecture-lab", "One Worker per app, own zone route", "rohangautam.dev/lab/<app>/*")
     ContainerQueue(queue, "email-notifications-queue", "Cloudflare Queues")
     Container(emailWorker, "apps/worker-email", "Cloudflare Worker", "Sends transactional email")
     ContainerDb(r2, "R2", "Object storage", "Assets, Next.js incremental cache")

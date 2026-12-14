@@ -57,9 +57,12 @@ pnpm install
 pnpm test           # every app's `test` script
 pnpm format         # prettier --write .
 pnpm check          # prettier --check + check-agents (skills spec, links, memory files)
+pnpm verify         # check + typecheck + lint + test + build across every app (what CI runs)
 ```
 
-Run `pnpm check` before you finish. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`.
+Run `pnpm verify` before you finish. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`. To be covered by hooks and CI, an app names its scripts `typecheck`, `lint`, `test`, `build` (missing ones are skipped).
+
+Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` formats staged files and runs `typecheck` + `lint` in touched apps; `commit-msg` requires a conventional commit (`type(slug): subject`); `pre-push` runs `pnpm check` plus `typecheck`, `lint`, `test`, `build` in changed apps. Never bypass with `--no-verify`. CI is the same set on GitHub Actions (`.github/workflows/ci.yml`) and GitLab CI (`.gitlab-ci.yml`); change both together.
 
 ## Non-negotiable rules
 
@@ -67,8 +70,9 @@ Run `pnpm check` before you finish. A topic app adds its own `dev`, `build`, `te
 2. **Work goes where TRACKER says.** If a topic lives in `rohan-fullstack-lab`, do the code there on a branch, but its learning note and status still live here.
 3. **Contracts, not source.** Talk to production through its OpenAPI types (`openapi-typescript`); never import code from another repo.
 4. **Same-site hygiene.** Labs share `rohangautam.dev`: never set `Domain=.rohangautam.dev` cookies; secrets stay server-side in a BFF route.
-5. **Evidence over claims.** Any performance, size or accessibility claim needs before and after numbers, the tool used, and the conditions, recorded in the topic note.
-6. **No commits or pushes unless asked.** Finish with a suggested conventional commit message in HANDOFF.
+5. **Labs live at `/lab/<app>/`, same origin as production** ([ADR-0004](docs/adr/0004-labs-mount-under-lab-path.md)). Each app keeps Vite/Astro `base`, `wrangler.toml` `assets.base_path` and `_headers` paths on `/lab/<app>/`, and declares its own zone route. Prefix storage keys `lab:<app>:`; scope Service Workers to `/lab/<app>/`. Never edit the production edge-router to add a lab.
+6. **Evidence over claims.** Any performance, size or accessibility claim needs before and after numbers, the tool used, and the conditions, recorded in the topic note.
+7. **No commits or pushes unless asked.** Finish with a suggested conventional commit message in HANDOFF.
 
 ## Coding standards
 
