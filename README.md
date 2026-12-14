@@ -45,6 +45,7 @@ pnpm test     # runs `test` in every app that defines one
 pnpm format
 pnpm check    # prettier --check + agent-context validation (skills spec, links)
 pnpm verify   # check + typecheck + lint + test + build in every app (what CI runs)
+pnpm vitals   # after build: Lighthouse mobile, median of 3, Core Web Vitals budgets for /lab/ and every lab (ADR-0007)
 ```
 
 `pnpm install` also installs the git hooks (husky): pre-commit formats staged files and runs typecheck and lint in the apps you touched, commit-msg enforces conventional commits, pre-push runs tests and builds for changed apps. CI runs the same on GitHub Actions and GitLab CI. See [`docs/adr/0003`](docs/adr/0003-git-hooks-and-ci.md).

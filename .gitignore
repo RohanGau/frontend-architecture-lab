@@ -11,3 +11,5 @@ __pycache__/
 .DS_Store
 worker-configuration.d.ts
 apps/lab-hub/src/modules/docs/docs.gen.ts
+reports/
+.lighthouseci/

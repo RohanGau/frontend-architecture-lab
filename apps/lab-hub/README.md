@@ -32,4 +32,4 @@ Order is by how often it is needed: live labs first, then how a lab works, the c
 
 `scripts/gen-docs.mjs` reads the docs into `src/modules/docs/docs.gen.ts` (git-ignored). `dev`, `build`, `typecheck` and `test` run it first, and every push to `develop`/`main` deploys, so the page follows the docs. A TRACKER status other than `todo`, `in progress` or `done` fails the build.
 
-Modules: `catalog` (parse `LAB_APPS`), `docs` (parse TRACKER and ADRs), `page` (HTML and CSS). No JavaScript of ours runs in the browser. The inline `<style>` is allowed by its SHA-256 hash in the CSP; the only scripts allowed are the Cloudflare Web Analytics beacon the zone injects.
+Modules: `catalog` (parse `LAB_APPS`), `docs` (parse TRACKER and ADRs), `page` (HTML and CSS). No JavaScript of ours runs in the browser. The inline `<style>` is allowed by its SHA-256 hash in the CSP; the only scripts allowed are the Cloudflare Web Analytics beacon the zone injects. Web Vitals: `pnpm vitals` from the repo root measures this page and every lab with blocking budgets; numbers in [ADR-0007](../../docs/adr/0007-web-vitals-budgets-gate-every-lab.md).

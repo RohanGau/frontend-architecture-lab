@@ -33,6 +33,17 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      # ADR-0007: Lighthouse mobile, median of 3, blocking Core Web Vitals budgets for every lab.
+      - name: Web Vitals budgets
+        run: pnpm vitals
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitals-reports
+          path: reports/vitals
+          if-no-files-found: ignore
 
   # ADR-0006: develop deploys stage, main deploys production, only after `verify` passes.
   # Secrets live in the GitHub Environment, which only the matching branch can use.

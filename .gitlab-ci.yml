@@ -33,3 +33,9 @@ verify:
     - pnpm lint
     - pnpm test
     - pnpm build
+    # ADR-0007 Web Vitals gate; node:24 has no browser, so install Chromium for Lighthouse.
+    - apt-get update -qq && apt-get install -y -qq chromium >/dev/null
+    - CHROME_PATH=/usr/bin/chromium WRANGLER_SEND_METRICS=false pnpm vitals
+  artifacts:
+    when: on_failure
+    paths: [reports/vitals]
