@@ -53,4 +53,4 @@ Status: `todo` · `in progress` · `done` (link the PR, ADR or app when done).
 ## Apps not yet tied to a topic
 
 - `apps/react-app` — React 19 + Vite SPA, reference app for the `/lab/<app>/` mount (ADR-0004). Live: [rohangautam.dev/lab/react-app/](https://rohangautam.dev/lab/react-app/), stage: [stage.rohangautam.dev/lab/react-app/](https://stage.rohangautam.dev/lab/react-app/).
-- `apps/lab-hub` — Worker serving the `/lab/` index and the `/lab` 404 (ADR-0005). Not deployed yet.
+- `apps/lab-hub` — Worker serving the `/lab/` landing page (live labs, curriculum from this file, ADRs) and the `/lab` 404 (ADR-0005). Live: [rohangautam.dev/lab/](https://rohangautam.dev/lab/).

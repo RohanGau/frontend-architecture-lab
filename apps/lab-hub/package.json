@@ -8,12 +8,13 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "node scripts/gen-docs.mjs && wrangler dev",
     "cf-typegen": "wrangler types --strict-vars=false",
-    "build": "wrangler deploy --dry-run --outdir dist --env=\"\"",
-    "typecheck": "wrangler types --strict-vars=false >/dev/null && tsc --noEmit",
+    "build": "node scripts/gen-docs.mjs && wrangler deploy --dry-run --outdir dist --env=\"\"",
+    "typecheck": "node scripts/gen-docs.mjs && wrangler types --strict-vars=false >/dev/null && tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "node scripts/gen-docs.mjs && vitest run",
+    "gen": "node scripts/gen-docs.mjs"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

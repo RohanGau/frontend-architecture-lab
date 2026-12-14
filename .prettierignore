@@ -1,2 +1,3 @@
 pnpm-lock.yaml
 worker-configuration.d.ts
+apps/lab-hub/src/modules/docs/docs.gen.ts
