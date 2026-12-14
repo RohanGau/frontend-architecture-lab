@@ -8,5 +8,7 @@ export default tseslint.config(
   {
     files: ['**/*.ts'],
     rules: { '@typescript-eslint/consistent-type-imports': 'error' },
-  }
+  },
+  // Build-time Node scripts (scripts/gen-docs.mjs).
+  { files: ['scripts/**'], languageOptions: { globals: { console: 'readonly' } } }
 );

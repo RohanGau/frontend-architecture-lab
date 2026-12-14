@@ -25,7 +25,7 @@ Answers to questions that have already been asked or decided. Agents: check here
 - Deploys: each app is a Cloudflare Worker at `rohangautam.dev/lab/<app>/` (stage `stage.rohangautam.dev/lab/<app>/`) via its own zone route; never via a subdomain or the production edge-router (ADR-0004).
 - Cloudflare deploys: **automatic from GitHub Actions** (ADR-0006). Push to `develop` deploys stage, merge to `main` (via pull request) deploys production; both run the gated `pnpm lab:deploy`. Token lives only in GitHub Environments `stage`/`production`. Local `pnpm lab:deploy` with `wrangler login` is for hotfixes. Agents verify live URLs with curl after each deploy.
 - Branch protection: `main` needs a PR + green `verify`, admins included; `develop` blocks force-push and deletion only.
-- `/lab` behaviour: `/lab/` is an index of apps that passed their checks and deployed; apps opt in with a `lab` manifest in `package.json`.
+- `/lab` behaviour: `/lab/` is the lab landing page, framed as frontend system design practice. Live labs come first (apps that passed their checks and deployed; opt in with a `lab` manifest in `package.json`), then method, curriculum from TRACKER, ADRs and references. Plain HTML and CSS, no JS; easy to scan for a staff-level reader.
 - Same-origin risk of `/lab/*` (labs can read `/admin` storage, including its refresh token) is **accepted** by the owner; hardening admin token storage is a separate, later task. Do not re-raise it as a blocker.
 
 ## Ways of working
@@ -33,5 +33,6 @@ Answers to questions that have already been asked or decided. Agents: check here
 - Learning mode is **pair**: agents do setup, automation, measurement scripts and the write-up; steps that need a human to observe (DevTools recordings, riskstorming) get prepared and handed over with a "**You:**" line.
 - Commits: conventional commits (`docs:`, `feat(<slug>):`, `fix(<slug>):`, `chore:`). Agents suggest the message; the user commits and pushes to `develop` and `main`.
 - Quality gates: husky hooks (pre-commit, commit-msg, pre-push) and CI on **both** GitHub Actions and GitLab CI, kept identical (ADR-0003). New apps name their scripts `typecheck`, `lint`, `test`, `build`.
+- Web Vitals: every lab and `/lab/` must meet Core Web Vitals. Blocking Lighthouse budgets in CI via `pnpm vitals` (ADR-0007); lab CSPs allow the Cloudflare beacon for field data.
 - Branches: `develop` is the working branch, `main` mirrors it. Topic work in other repos uses `topic/<slug>` branches.
 - Explanations: lead with the trade-off and the number, keep it short; the user reads like a staff engineer.

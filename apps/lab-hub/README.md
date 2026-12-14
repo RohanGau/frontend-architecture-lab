@@ -5,7 +5,7 @@ Cloudflare Worker that owns `rohangautam.dev/lab` ([ADR-0005](../../docs/adr/000
 | Path                  | Response                                           |
 | --------------------- | -------------------------------------------------- |
 | `/lab`                | 308 to `/lab/`                                     |
-| `/lab/`               | Index of apps in the `LAB_APPS` var                |
+| `/lab/`               | Landing page: live labs, curriculum, decisions     |
 | other `/lab/...` path | 404 page (paths a lab app claims never reach here) |
 
 `LAB_APPS` is a JSON array of `{ slug, title, topic? }`. `pnpm lab:deploy` sets it to the apps that passed their checks and deployed in that run. The default in `wrangler.toml` is `[]`.
@@ -20,4 +20,16 @@ Types for `env` come from `wrangler types` (`worker-configuration.d.ts`, git-ign
 
 Removing a lab: delete `apps/<app>`, run `pnpm lab:deploy`, then `wrangler delete --name <app>` and `--name <app>-stage` (ADR-0005).
 
-No assets and a `default-src 'none'` CSP: plain HTML only. Adding CSS or JS needs a CSP change.
+## The `/lab/` page
+
+Order is by how often it is needed: live labs first, then how a lab works, the curriculum (with what is in progress now), decisions and references.
+
+| Section    | Source                                                                      |
+| ---------- | --------------------------------------------------------------------------- |
+| Live labs  | `LAB_APPS`, set by `pnpm lab:deploy`                                        |
+| Curriculum | `docs/TRACKER.md` (both tables, including the note link in the status cell) |
+| Decisions  | `docs/adr/NNNN-*.md` (`# Title` and `status:` frontmatter)                  |
+
+`scripts/gen-docs.mjs` reads the docs into `src/modules/docs/docs.gen.ts` (git-ignored). `dev`, `build`, `typecheck` and `test` run it first, and every push to `develop`/`main` deploys, so the page follows the docs. A TRACKER status other than `todo`, `in progress` or `done` fails the build.
+
+Modules: `catalog` (parse `LAB_APPS`), `docs` (parse TRACKER and ADRs), `page` (HTML and CSS). No JavaScript of ours runs in the browser. The inline `<style>` is allowed by its SHA-256 hash in the CSP; the only scripts allowed are the Cloudflare Web Analytics beacon the zone injects. Web Vitals: `pnpm vitals` from the repo root measures this page and every lab with blocking budgets; numbers in [ADR-0007](../../docs/adr/0007-web-vitals-budgets-gate-every-lab.md).

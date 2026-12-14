@@ -59,9 +59,10 @@ pnpm format         # prettier --write .
 pnpm check          # prettier --check + check-agents (skills, links, memory) + check-labs (lab mounts)
 pnpm lab:deploy --stage|--prod [--dry-run]   # gated deploy of every lab app, then the /lab hub (user runs it)
 pnpm verify         # check + typecheck + lint + test + build across every app (what CI runs)
+pnpm vitals         # after build: Lighthouse CI budgets (LCP, CLS, TBT, perf, a11y) on /lab/ and every lab; CI runs it
 ```
 
-Run `pnpm verify` before you finish. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`. To be covered by hooks and CI, an app names its scripts `typecheck`, `lint`, `test`, `build` (missing ones are skipped).
+Run `pnpm verify` before you finish. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`. To be covered by hooks and CI, an app names its scripts `typecheck`, `lint`, `test`, `build` (missing ones are skipped). Every lab must pass `pnpm vitals` ([ADR-0007](docs/adr/0007-web-vitals-budgets-gate-every-lab.md)); run it when a change touches what a page loads.
 
 Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` formats staged files and runs `typecheck` + `lint` in touched apps; `commit-msg` requires a conventional commit (`type(slug): subject`); `pre-push` runs `pnpm check` plus `typecheck`, `lint`, `test`, `build` in changed apps. Never bypass with `--no-verify`. CI is the same set on GitHub Actions (`.github/workflows/ci.yml`) and GitLab CI (`.gitlab-ci.yml`); change both together. Only GitHub deploys: its `deploy` job runs `pnpm lab:deploy` after `verify` on `develop` (stage) and `main` (production) ([ADR-0006](docs/adr/0006-deploy-from-ci-by-branch.md)).
 
