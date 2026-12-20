@@ -128,6 +128,29 @@ same('ui dep versions', (r) => {
   return UI_DEPS.map((d) => `${d}@${all[d]}`).join('\n');
 });
 
+// 1c. Playground shell (docs/CONVENTIONS.md, "Playground shell"): `shell/**` under the UI root is
+// byte-identical in the two playgrounds. This repo has no playground, so it is not compared.
+const SHELL_REPOS = [JS, DSA];
+const shellFiles = (r) => {
+  const out = [];
+  const walk = (rel) => {
+    const abs = join(dir(r), UI_ROOT[r], rel);
+    if (!existsSync(abs)) return;
+    for (const e of readdirSync(abs, { withFileTypes: true }))
+      e.isDirectory() ? walk(join(rel, e.name)) : out.push(join(rel, e.name));
+  };
+  walk('shell');
+  return out.sort();
+};
+const sameIn = (check, repos, get) => {
+  const [a, b] = repos.map((r) => [r, get(r)]);
+  if (a[1] == null || b[1] == null) fail(check, `${a[1] == null ? a[0] : b[0]}: missing`);
+  else if (a[1] !== b[1]) fail(check, `${b[0]} differs from ${a[0]}`);
+};
+sameIn('shell file list', SHELL_REPOS, (r) => shellFiles(r).join('\n') || null);
+for (const f of shellFiles(DSA))
+  sameIn(`shell ${f}`, SHELL_REPOS, (r) => read(r, join(UI_ROOT[r], f)));
+
 // 2. Hooks and lint-staged.
 for (const h of ['pre-commit', 'pre-push']) same(`hook ${h}`, (r) => read(r, `.husky/${h}`));
 same('lint-staged', (r) => {

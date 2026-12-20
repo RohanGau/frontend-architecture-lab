@@ -55,11 +55,12 @@ Status: `todo` · `in progress` · `done`. A `done` row must link a note, ADR or
 
 ## Decisions (shared index)
 
-Each repo keeps its own ADR numbering (no renumbering). Same three decisions, one link per repo; this repo's links are relative, the others are GitHub URLs. `scripts/check-agents.mjs` checks that every ADR here is indexed and that sibling links resolve when the sibling is checked out. `frontend-architecture-lab/scripts/check-consistency.mjs` checks the shared files across all three.
+Each repo keeps its own ADR numbering (no renumbering). Same decisions, one link per repo (the playground shell has no LAB entry: the lab has no playground); this repo's links are relative, the others are GitHub URLs. `scripts/check-agents.mjs` checks that every ADR here is indexed and that sibling links resolve when the sibling is checked out. `frontend-architecture-lab/scripts/check-consistency.mjs` checks the shared files across all three.
 
 - Tooling: [js-fundamentals ADR-0001](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0001-pnpm-hooks-ci.md), [data-structure-and-algorithm ADR-0001](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0001-tooling-and-solved-wip-gates.md), [frontend-architecture-lab ADR-0003](adr/0003-git-hooks-and-ci.md)
 - Deploy: [js-fundamentals ADR-0002](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0002-deploy-playground-at-js-path.md), [data-structure-and-algorithm ADR-0002](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0002-deploy-playground-at-dsa-path.md), [frontend-architecture-lab ADR-0006](adr/0006-deploy-from-ci-by-branch.md)
 - Web Vitals: [js-fundamentals ADR-0003](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0003-web-vitals-budgets.md), [data-structure-and-algorithm ADR-0003](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0003-web-vitals-budgets.md), [frontend-architecture-lab ADR-0007](adr/0007-web-vitals-budgets-gate-every-lab.md)
+- Playground shell: [js-fundamentals ADR-0004](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0004-shared-playground-shell.md), [data-structure-and-algorithm ADR-0004](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0004-shared-playground-shell.md)
 
 ## Sibling repos (reference, not topics)
 
