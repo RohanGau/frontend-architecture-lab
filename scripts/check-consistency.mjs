@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+// Cross-repo consistency check for js-fundamentals, data-structure-and-algorithm and
+// frontend-architecture-lab (this repo; the only one that sees the other two, so it hosts the check).
+// Diffs the shared files and conventions listed in docs/CONVENTIONS.md and exits 1 on drift.
+// Needs the three repos side by side (default: this repo's parent folder, or $WORK_DIR). Not part of
+// `pnpm verify` or CI, because CI checks out one repo. Run: `pnpm consistency`.
+// Justified differences are listed in EXCEPTIONS below and in each repo's CONVENTIONS "Exceptions".
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const work = process.env.WORK_DIR ? resolve(process.env.WORK_DIR) : resolve(here, '..');
+const JS = 'js-fundamentals';
+const DSA = 'data-structure-and-algorithm';
+const LAB = 'frontend-architecture-lab';
+const REPOS = [JS, DSA, LAB];
+const dir = (r) => join(work, r);
+
+const problems = [];
+const notes = [];
+const fail = (check, msg) => problems.push(`[${check}] ${msg}`);
+const read = (r, f) => (existsSync(join(dir(r), f)) ? readFileSync(join(dir(r), f), 'utf8') : null);
+
+// Justified differences: check name -> { repo: reason }. A repo listed here is skipped for that check.
+const EXCEPTIONS = {
+  'hook pre-commit': {
+    [LAB]: 'also runs typecheck and lint in touched apps (run-affected.mjs), ADR-0003',
+  },
+  'hook pre-push': { [LAB]: 'runs pnpm check plus affected apps only, not pnpm verify, ADR-0003' },
+  'lint-staged': { [LAB]: 'per-repo checks differ (tracker gate vs check-labs)' },
+  'ci job verify steps': { [LAB]: 'adds pnpm lint; workspace has apps' },
+  'ci job deploy steps': {
+    [LAB]: 'deploy runs gated pnpm lab:deploy, not a single wrangler deploy, ADR-0006',
+  },
+  'script verify': { [LAB]: 'verify also runs lint' },
+  'gitignore repo block': { '*': 'repo-specific by design' },
+};
+const excused = (check, repo) => {
+  const e = EXCEPTIONS[check];
+  if (e && (e[repo] || e['*'])) {
+    notes.push(`exception [${check}] ${repo}: ${e[repo] || e['*']}`);
+    return true;
+  }
+  return false;
+};
+
+/** Every repo that is not excused must hold the same value as the first such repo. */
+function same(check, get, show = (v) => String(v).slice(0, 200)) {
+  const vals = [];
+  for (const r of REPOS) {
+    if (excused(check, r)) continue;
+    const v = get(r);
+    if (v == null) fail(check, `${r}: missing`);
+    else vals.push([r, v]);
+  }
+  const [first, ...rest] = vals;
+  if (!first) return;
+  for (const [r, v] of rest)
+    if (v !== first[1])
+      fail(
+        check,
+        `${r} differs from ${first[0]}\n      ${first[0]}: ${show(first[1])}\n      ${r}: ${show(v)}`
+      );
+}
+
+// 1. Byte-identical files.
+for (const f of [
+  '.nvmrc',
+  '.prettierrc',
+  '.husky/commit-msg',
+  'scripts/check-commit-msg.mjs',
+  'scripts/check-agents.mjs',
+])
+  same(`file ${f}`, (r) => read(r, f));
+
+// 2. Hooks and lint-staged.
+for (const h of ['pre-commit', 'pre-push']) same(`hook ${h}`, (r) => read(r, `.husky/${h}`));
+same('lint-staged', (r) => {
+  const t = read(r, 'lint-staged.config.mjs');
+  return t && t.includes("'prettier --write --ignore-unknown'") ? 'prettier-first' : null;
+});
+
+// 3. Ignore files: shared base block must be identical, repo-specific block is free.
+const base = (text, marker) => (text == null ? null : text.split(marker)[0].trim());
+same('gitignore base', (r) => base(read(r, '.gitignore'), '# --- repo specific ---'));
+same('prettierignore base', (r) => base(read(r, '.prettierignore'), '# --- repo specific ---'));
+for (const r of REPOS) excused('gitignore repo block', r);
+
+// 4. CI layout: header before `jobs:`, and per job the timeout, needs and step lines.
+function ciJobs(r) {
+  const t = read(r, '.github/workflows/ci.yml');
+  if (t == null) return null;
+  const [header, jobs] = t.split(/^jobs:\n/m);
+  const out = { header: header.trim(), jobs: {} };
+  const parts = jobs.split(/^  ([a-z-]+):\n/m);
+  for (let i = 1; i < parts.length; i += 2) {
+    const body = parts[i + 1];
+    out.jobs[parts[i]] = {
+      timeout: (body.match(/timeout-minutes: (\d+)/) ?? [])[1],
+      needs: (body.match(/needs: (.*)/) ?? [])[1] ?? '',
+      steps: [...body.matchAll(/^\s+- (?:run|uses): (.*)$/gm)].map((m) => m[1].trim()).join('\n'),
+    };
+  }
+  return out;
+}
+const ci = Object.fromEntries(REPOS.map((r) => [r, ciJobs(r)]));
+same('ci header', (r) => ci[r]?.header ?? null);
+same('ci job names', (r) => (ci[r] ? Object.keys(ci[r].jobs).join(',') : null));
+for (const job of ['verify', 'vitals', 'deploy']) {
+  same(`ci job ${job} timeout`, (r) => ci[r]?.jobs[job]?.timeout ?? null);
+  same(`ci job ${job} needs`, (r) => (ci[r]?.jobs[job] ? ci[r].jobs[job].needs : null));
+}
+same('ci job verify steps', (r) => ci[r]?.jobs.verify?.steps ?? null);
+same('ci job vitals steps', (r) => ci[r]?.jobs.vitals?.steps ?? null);
+same('ci job deploy steps', (r) => ci[r]?.jobs.deploy?.steps ?? null);
+
+// 5. package.json: scripts, engines, packageManager, tool versions.
+const pkg = (r) => JSON.parse(read(r, 'package.json'));
+same('engines', (r) => JSON.stringify(pkg(r).engines));
+same('packageManager', (r) => pkg(r).packageManager);
+for (const s of ['check', 'typecheck', 'test', 'build', 'vitals', 'format', 'verify', 'prepare'])
+  for (const r of REPOS) if (!pkg(r).scripts?.[s]) fail('scripts', `${r}: missing script "${s}"`);
+same('script verify', (r) => pkg(r).scripts?.verify);
+same('script vitals', (r) => pkg(r).scripts?.vitals);
+same('script prepare', (r) => pkg(r).scripts?.prepare);
+same('script format', (r) => pkg(r).scripts?.format);
+for (const r of REPOS) {
+  const v = pkg(r).scripts?.verify ?? '';
+  const order = ['check', 'typecheck', 'test', 'build'].map((s) => v.indexOf(`pnpm ${s}`));
+  if (order.some((i) => i < 0) || order.some((x, i) => i && x < order[i - 1]))
+    fail(
+      'script verify',
+      `${r}: verify must run check, typecheck, test, build in that order: ${v}`
+    );
+}
+
+// Tool versions: root deps, workspace catalog and apps, resolved through `catalog:`.
+const catalogOf = (r) => {
+  const t = read(r, 'pnpm-workspace.yaml');
+  const cat = {};
+  if (t) for (const m of t.matchAll(/^ {2}['"]?([^'":\s]+)['"]?:\s*(\S+)\s*$/gm)) cat[m[1]] = m[2];
+  return cat;
+};
+const versions = {}; // tool -> [[where, version]]
+function collect(r, file, where) {
+  const p = JSON.parse(readFileSync(file, 'utf8'));
+  const cat = catalogOf(r);
+  for (const [name, v] of Object.entries({ ...p.dependencies, ...p.devDependencies })) {
+    const ver = v === 'catalog:' ? cat[name] : v;
+    if (ver) (versions[name] ??= []).push([where, ver]);
+  }
+}
+for (const r of REPOS) {
+  collect(r, join(dir(r), 'package.json'), r);
+  const apps = join(dir(r), 'apps');
+  if (existsSync(apps))
+    for (const a of readdirSync(apps))
+      if (existsSync(join(apps, a, 'package.json')))
+        collect(r, join(apps, a, 'package.json'), `${r}/apps/${a}`);
+  for (const [name, ver] of Object.entries(catalogOf(r)))
+    (versions[name] ??= []).push([`${r} catalog`, ver]);
+}
+for (const [name, list] of Object.entries(versions)) {
+  if (new Set(list.map(([w]) => w.split('/')[0].replace(' catalog', ''))).size < 2) continue;
+  const distinct = new Set(list.map(([, v]) => v));
+  if (distinct.size > 1)
+    fail('versions', `${name}: ${list.map(([w, v]) => `${w}=${v}`).join(', ')}`);
+}
+
+// 6. Docs: required files, AGENTS.md skeleton, CONVENTIONS body, skills.
+for (const r of REPOS)
+  for (const f of [
+    'AGENTS.md',
+    'CLAUDE.md',
+    'docs/TRACKER.md',
+    'docs/CONVENTIONS.md',
+    'docs/agents/HANDOFF.md',
+    'docs/agents/PREFERENCES.md',
+    'docs/agents/GLOSSARY.md',
+    'docs/adr',
+    'scripts/check-agents.local.mjs',
+  ])
+    if (!existsSync(join(dir(r), f))) fail('docs', `${r}: missing ${f}`);
+
+const h2 = (r) =>
+  (read(r, 'AGENTS.md') ?? '')
+    .split('\n')
+    .filter((l) => l.startsWith('## '))
+    .map((l) => l.replace(/\s*\(.*$/, ''))
+    .join(' | ');
+same('AGENTS.md sections', h2);
+same('AGENTS.md ecosystem wording', (r) => {
+  const line = (read(r, 'AGENTS.md') ?? '').split('\n').find((l) => l.startsWith('- Ecosystem:'));
+  return line?.split(' This repo is')[0] ?? null;
+});
+same('AGENTS.md writing style', (r) => (read(r, 'AGENTS.md') ?? '').trim().split('\n').pop());
+same(
+  'CONVENTIONS body',
+  (r) => read(r, 'docs/CONVENTIONS.md')?.split('## Exceptions in this repo')[0]
+);
+for (const r of REPOS) {
+  const hd = (read(r, 'docs/agents/HANDOFF.md') ?? '').split('\n').length;
+  if (hd >= 60) fail('HANDOFF', `${r}: ${hd} lines, keep under 60`);
+}
+
+const skillsOf = (r) => {
+  const d = join(dir(r), '.agents/skills');
+  return existsSync(d) ? readdirSync(d) : [];
+};
+for (const r of REPOS) {
+  const s = skillsOf(r);
+  if (!s.includes('save-context')) fail('skills', `${r}: missing save-context`);
+  if (!s.some((n) => n.startsWith('start-'))) fail('skills', `${r}: missing a start-<x> skill`);
+}
+
+// 7. Decisions index: each TRACKER links the ADRs of the other two repos.
+for (const r of REPOS) {
+  const t = read(r, 'docs/TRACKER.md') ?? '';
+  for (const o of REPOS.filter((x) => x !== r))
+    if (!t.includes(`github.com/RohanGau/${o}/blob/`))
+      fail('decisions', `${r}: TRACKER links no ADR of ${o}`);
+}
+
+for (const n of [...new Set(notes)]) console.log(`  note: ${n}`);
+if (problems.length) {
+  console.error(`check-consistency: ${problems.length} drift(s)\n  ${problems.join('\n  ')}`);
+  process.exit(1);
+}
+console.log(`check-consistency: ok (${REPOS.join(', ')})`);

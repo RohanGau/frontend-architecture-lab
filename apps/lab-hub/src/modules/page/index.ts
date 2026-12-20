@@ -223,6 +223,7 @@ ${active.length ? `<h3>Now</h3><ul class="now">${active.map((t) => `<li>${escape
 <div><h3>Live sites</h3><ul>
 <li><a href="/">rohangautam.dev</a> <small>production site</small></li>
 <li><a href="/dsa/">DSA playground</a> <small>problems, tests, visualizers</small></li>
+<li><a href="/js/">JS fundamentals</a> <small>patterns, polyfills, utilities</small></li>
 </ul></div>
 <div><h3>Sibling repos</h3><ul>
 <li><a href="${GH}/rohan-fullstack-lab">rohan-fullstack-lab</a> <small>production</small></li>

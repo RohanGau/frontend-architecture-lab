@@ -1,0 +1,68 @@
+# Conventions
+
+The standard shared by `js-fundamentals`, `data-structure-and-algorithm` and `frontend-architecture-lab`. This file is identical in all three repos; change it in all three together. Repo-specific exceptions are listed at the end.
+
+## Toolchain (same versions everywhere)
+
+| Tool                 | Version                                 |
+| -------------------- | --------------------------------------- |
+| Node                 | 24 (`.nvmrc`), `engines.node` >=22.19.0 |
+| pnpm                 | 10.14.0 (`packageManager`)              |
+| TypeScript           | ^5.9.3                                  |
+| Vite                 | ^8.4.2                                  |
+| Vitest               | ^5.1.2 (and `@vitest/ui` to match)      |
+| @vitejs/plugin-react | ^6.3.1                                  |
+| @types/node          | ^26.6.11                                |
+| Prettier             | ^3.10.3                                 |
+| Wrangler             | ^4.173.1                                |
+| @lhci/cli            | 0.17.0 (pinned)                         |
+| React / React DOM    | ^19.3.1                                 |
+
+Only repos that use a tool carry it. Bump all three together; `data-structure-and-algorithm/package.json` is the reference.
+
+## Scripts
+
+`build` produces the deployable site; `check`, `typecheck`, `test`, `vitals` keep these names. `verify = check + typecheck + test + build` (the LAB adds `lint`). `vitals` runs Lighthouse after a build.
+
+## Hooks (husky)
+
+- `pre-commit`: lint-staged runs Prettier on staged files, plus the repo's own check (tracker, agent docs, lab mounts).
+- `commit-msg`: `scripts/check-commit-msg.mjs`, conventional commits.
+- `pre-push`: `pnpm verify`.
+
+## CI (GitHub Actions)
+
+Jobs `verify` (10 min), `vitals` (15 min, runs beside `verify`) and `deploy` (10 min, `needs: [verify, vitals]`, only on push to `develop` = stage and `main` = production). Secrets live in the GitHub Environments `stage` and `production`; agents never handle them.
+
+## Root files
+
+- `.gitignore`: shared base (`node_modules/`, `dist/`, `coverage/`, `.DS_Store`, `.env`, `.env.*`, `!.env.example`, `reports/`, `.lighthouseci/`, `.wrangler/`, logs, editor folders) then repo-specific lines under a marker comment.
+- `.prettierignore`: shared base then repo-specific lines.
+- `.prettierrc`, `.nvmrc`: byte-identical.
+- Never commit a `.env` with values; commit `.env.example` only.
+
+## Docs
+
+`AGENTS.md` has the same H2 skeleton in all three: What this repo is, Session protocol, Decide don't ask, Layout, Commands, Quality gates, Non-negotiable rules, Coding standards, Skills in this repo, Writing style. Content under each heading is repo-specific; the "Ecosystem: one of four repos" bullet is identical up to "This repo is", and links the sibling repos on GitHub.
+
+Also in each repo: `docs/TRACKER.md` (with a "## Decisions (shared index)" section linking the tooling, deploy and Web Vitals ADRs of all three repos, no renumbering), `docs/agents/{HANDOFF,PREFERENCES,GLOSSARY}.md`, `docs/adr/` (own numbering).
+
+Skills: `save-context` in all three, plus one `start-<x>` for the repo's unit of work: `start-topic` in `js-fundamentals` and `frontend-architecture-lab` (a topic), `start-problem` in `data-structure-and-algorithm` (a problem; the DSA unit is a problem, so the name differs on purpose).
+
+`scripts/check-agents.mjs` is byte-identical in all three (skills spec, memory files, links, every ADR indexed in TRACKER, sibling ADR links). Repo-specific checks live in `scripts/check-agents.local.mjs`.
+
+## Consistency check
+
+`pnpm consistency` in `frontend-architecture-lab` (`scripts/check-consistency.mjs`) diffs the shared files across the three repos (`.nvmrc`, `.prettierrc`, hooks, ignore-file base blocks, CI job layout, tool versions, `check-agents.mjs`, `AGENTS.md` skeleton, this file) and exits 1 on drift. It needs the repos side by side, so it is not part of `verify` or CI. Run it after changing anything listed here. Its `EXCEPTIONS` table mirrors the exceptions below.
+
+## Teaching minimum per item
+
+Tests, an approach note (what, why, complexity and trade-offs, pitfalls) and a visualizer where it helps.
+
+## Exceptions in this repo
+
+- Workspace: versions live in the `pnpm-workspace.yaml` catalog (vitest, wrangler, typescript, eslint) and per app; `verify` also runs `lint`.
+- `pre-push` runs `pnpm check` plus `typecheck lint test build` only in the apps changed since upstream (`scripts/run-affected.mjs`, ADR-0003) instead of `pnpm verify`; CI `verify` runs everything.
+- A second CI file, `.gitlab-ci.yml`, exists and is kept in step by hand (ADR-0003); only GitHub deploys.
+- `deploy` runs the gated `pnpm lab:deploy`, not a single `wrangler deploy`.
+- `pre-commit` and `lint-staged.config.mjs` also run `run-affected.mjs --staged typecheck lint` and `check-labs` (lab mounts); the Prettier entry is shared.

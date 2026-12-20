@@ -17,9 +17,10 @@ env:
   HUSKY: '0'
 
 jobs:
+  # Same gate as the pre-push hook, but over every app (the hook only runs the changed ones).
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
@@ -33,11 +34,23 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      # ADR-0007: Lighthouse mobile, median of 3, blocking Core Web Vitals budgets for every lab.
-      - name: Web Vitals budgets
-        run: pnpm vitals
-        env:
-          WRANGLER_SEND_METRICS: 'false'
+
+  # ADR-0007: Lighthouse mobile, median of 3, blocking Core Web Vitals budgets for every lab. Own job so it runs alongside `verify`; deploy waits for both.
+  vitals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm vitals
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -45,13 +58,13 @@ jobs:
           path: reports/vitals
           if-no-files-found: ignore
 
-  # ADR-0006: develop deploys stage, main deploys production, only after `verify` passes.
+  # ADR-0006: develop deploys stage, main deploys production, only after `verify` and `vitals` pass.
   # Secrets live in the GitHub Environment, which only the matching branch can use.
   deploy:
-    needs: verify
+    needs: [verify, vitals]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     environment:
       name: ${{ github.ref == 'refs/heads/main' && 'production' || 'stage' }}
       url: ${{ github.ref == 'refs/heads/main' && 'https://rohangautam.dev/lab/' || 'https://stage.rohangautam.dev/lab/' }}
@@ -72,3 +85,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Gated deploy of every lab app, then the /lab hub
         run: pnpm lab:deploy ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}
+      - name: Smoke test the live URLs (hub and every lab, from their manifests)
+        run: pnpm smoke ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}

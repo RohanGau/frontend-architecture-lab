@@ -11,7 +11,7 @@ C4Container
     Container(router, "edge-router", "Cloudflare Worker", "Mounts /admin* on the admin Pages project")
     Container(web, "apps/web", "Next.js 15 on Cloudflare", "rohangautam.dev/*")
     Container(admin, "apps/admin-panel", "Vite + React 19 SPA, Pages", "rohangautam.dev/admin/*")
-    Container(js, "js-fundamentals", "Vite workbench, Pages", "js.rohangautam.dev")
+    Container(js, "js-fundamentals", "Sibling repo, served at /js/", "rohangautam.dev/js/*")
     Container(labs, "frontend-architecture-lab", "One Worker per app, own zone route", "rohangautam.dev/lab/<app>/*")
     Container(dsa, "data-structure-and-algorithm", "Sibling repo, served at /dsa/", "rohangautam.dev/dsa/*")
     Container(labHub, "apps/lab-hub", "Cloudflare Worker", "rohangautam.dev/lab/ index and /lab 404")

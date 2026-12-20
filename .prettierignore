@@ -1,3 +1,11 @@
+# --- shared base (docs/CONVENTIONS.md) ---
 pnpm-lock.yaml
+node_modules
+dist
+coverage
+reports
+.lighthouseci
+.wrangler
+# --- repo specific ---
 worker-configuration.d.ts
 apps/lab-hub/src/modules/docs/docs.gen.ts

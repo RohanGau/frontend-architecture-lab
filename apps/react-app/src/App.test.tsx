@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { axe } from 'vitest-axe';
 import { App } from './App';
 
 describe('App', () => {
@@ -29,5 +30,15 @@ describe('App accessibility basics', () => {
     expect(screen.getByRole('button')).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('button', { name: /count is 1/i })).toBeInTheDocument();
+  });
+});
+
+describe('App axe audit', () => {
+  it('has no axe violations (WCAG 2 A/AA rules; color contrast is covered by Lighthouse in pnpm vitals)', async () => {
+    const { container } = render(<App />);
+
+    const results = await axe(container, { rules: { 'color-contrast': { enabled: false } } });
+
+    expect(results.violations).toEqual([]);
   });
 });
