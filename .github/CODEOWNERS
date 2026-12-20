@@ -1,0 +1,6 @@
+# Owner reviews everything; CI, hooks and deploy config are called out on purpose.
+* @RohanGau
+/.github/ @RohanGau
+/.husky/ @RohanGau
+/scripts/ @RohanGau
+/wrangler.toml @RohanGau

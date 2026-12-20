@@ -4,7 +4,7 @@
   "private": true,
   "lab": {
     "title": "React app",
-    "topic": "Baseline Vite + React 19 Worker"
+    "topic": "Techie walkthrough of the labs, built on shadcn/ui"
   },
   "type": "module",
   "engines": {
@@ -26,12 +26,20 @@
     "deploy:prod": "pnpm build && wrangler deploy"
   },
   "dependencies": {
+    "@radix-ui/react-separator": "^1.2.4",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@radix-ui/react-tabs": "^1.2.6",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.72.1",
     "@eslint/js": "catalog:",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^6.6.4",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
@@ -39,16 +47,19 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.5.0",
-    "jsdom": "^31.0.1",
-    "prettier": "^3.6.2",
+    "jsdom": "catalog:",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "catalog:",
+    "vitest-axe": "catalog:",
     "wrangler": "catalog:"
   }
 }

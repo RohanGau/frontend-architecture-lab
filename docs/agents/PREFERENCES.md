@@ -5,7 +5,7 @@ Answers to questions that have already been asked or decided. Agents: check here
 ## People and places
 
 - Owner: Rohan Kumar, GitHub `RohanGau`, domain `rohangautam.dev`.
-- Repos live side by side in `~/work`: `rohan-fullstack-lab` (production), `js-fundamentals` (pure JS/TS), `frontend-architecture-lab` (this).
+- Repos live side by side in `~/work`: `rohan-fullstack-lab` (production), `js-fundamentals` (pure JS/TS, served at `/js/`), `data-structure-and-algorithm` (DSA, served at `/dsa/`), `frontend-architecture-lab` (this).
 - Curriculum master copy is the Google Doc _Frontend Architecture: Learning Roadmap & Practice Tracker_; `docs/curriculum/roadmap.txt` is a snapshot. Treat the snapshot as current unless the user says they changed the doc.
 
 ## Toolchain
@@ -30,6 +30,7 @@ Answers to questions that have already been asked or decided. Agents: check here
 
 ## Ways of working
 
+- Cross-repo consistency: `pnpm consistency` in `frontend-architecture-lab` (`scripts/check-consistency.mjs`) diffs shared files across js-fundamentals, data-structure-and-algorithm and frontend-architecture-lab. Chosen 2026-12-20 as the smallest option: LAB already has the most tooling and there is no shared repo. Not in `verify`/CI (CI checks out one repo). `scripts/check-agents.mjs` is identical everywhere; repo-specific checks go in `scripts/check-agents.local.mjs`.
 - Learning mode is **pair**: agents do setup, automation, measurement scripts and the write-up; steps that need a human to observe (DevTools recordings, riskstorming) get prepared and handed over with a "**You:**" line.
 - Commits: conventional commits (`docs:`, `feat(<slug>):`, `fix(<slug>):`, `chore:`). Agents suggest the message; the user commits and pushes to `develop` and `main`.
 - Quality gates: husky hooks (pre-commit, commit-msg, pre-push) and CI on **both** GitHub Actions and GitLab CI, kept identical (ADR-0003). New apps name their scripts `typecheck`, `lint`, `test`, `build`.

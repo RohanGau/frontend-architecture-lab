@@ -1,15 +1,22 @@
+# --- shared base (docs/CONVENTIONS.md); keep identical across the three repos ---
 node_modules/
 dist/
-.astro/
+coverage/
+.DS_Store
+*.log
+.idea/
+.vscode/
 .wrangler/
+reports/
+.lighthouseci/
 .env
 .env.*
 !.env.example
+# --- repo specific ---
+.astro/
 __pycache__/
 .venv/
 *.report.html
-.DS_Store
 worker-configuration.d.ts
 apps/lab-hub/src/modules/docs/docs.gen.ts
-reports/
-.lighthouseci/
+apps/lab-hub/src/modules/seo/icons.gen.ts

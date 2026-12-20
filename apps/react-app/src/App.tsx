@@ -1,15 +1,6 @@
-import { useState } from 'react';
+import { WalkthroughLayout } from '@/components/walkthrough/WalkthroughLayout';
+import { apps, noteHref, topics } from '@/lib/walkthrough-data';
 
 export function App() {
-  const [count, setCount] = useState(0);
-
-  return (
-    <main>
-      <h1>react-app</h1>
-      <p>React 19 + Vite, served from Cloudflare Workers static assets.</p>
-      <button type="button" onClick={() => setCount((c) => c + 1)}>
-        Count is {count}
-      </button>
-    </main>
-  );
+  return <WalkthroughLayout apps={apps} topics={topics} noteHref={noteHref} />;
 }

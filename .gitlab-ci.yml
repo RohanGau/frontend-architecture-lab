@@ -33,7 +33,13 @@ verify:
     - pnpm lint
     - pnpm test
     - pnpm build
-    # ADR-0007 Web Vitals gate; node:24 has no browser, so install Chromium for Lighthouse.
+
+# ADR-0007 Web Vitals gate. Own job, in the same stage as `verify`, so the two run side by side
+# like the GitHub `verify` and `vitals` jobs. node:24 has no browser, so install Chromium.
+vitals:
+  stage: verify
+  script:
+    - pnpm build
     - apt-get update -qq && apt-get install -y -qq chromium >/dev/null
     - CHROME_PATH=/usr/bin/chromium WRANGLER_SEND_METRICS=false pnpm vitals
   artifacts:

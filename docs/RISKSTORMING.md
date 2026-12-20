@@ -1,0 +1,18 @@
+# Riskstorming: rohangautam.dev ecosystem
+
+Draft over [architecture.mmd](architecture.mmd) for _Riskstorming & designing for change_, step 2. Pre-filled from the ADRs and current code so the session starts from evidence. **You:** run the session component by component, re-score likelihood and impact (L/M/H), and add risks I missed. Step 3 (prototype the top risk) follows.
+
+| #   | Component           | Risk                                                                | L   | I   | Mitigation today                                                                        | Gap                                                          |
+| --- | ------------------- | ------------------------------------------------------------------- | --- | --- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1   | labs (same origin)  | A lab reads `/admin` storage, including its refresh token           | M   | H   | Accepted by owner (ADR-0004); `lab:<app>:` key prefix; scoped SWs                       | Admin token storage hardening is a later task                |
+| 2   | lab deploy          | Bad lab or broken hub reaches production                            | L   | H   | `verify` gate, protected `main`, gated `lab:deploy` skips failing apps (ADR-0005, 0006) | No post-deploy smoke test of live URLs in CI                 |
+| 3   | CI token            | Cloudflare token leaks or is used from a PR                         | L   | H   | Environments restricted to `develop`/`main`, minimal scope (ADR-0006)                   | No token rotation schedule                                   |
+| 4   | lab-hub             | LAB_APPS var malformed or stale hides every lab                     | M   | M   | `parseLabApps` drops bad entries, tests cover it                                        | Stale entry for an undeployed app is not detected            |
+| 5   | web vitals gate     | Flaky Lighthouse run blocks deploys                                 | M   | L   | Median of 3 runs, budgets with headroom (ADR-0007)                                      | No retry policy documented                                   |
+| 6   | edge routing        | Zone route overlap with edge-router or Next.js `/lab`               | L   | H   | Per-app routes; `check-labs` enforces mount (ADR-0004)                                  | Overlap with production routes is not checked automatically  |
+| 7   | CSP and analytics   | Cloudflare beacon injection breaks CSP, field data lost             | M   | L   | CSP allows beacon hosts (ADR-0007)                                                      | Verified only on stage by hand                               |
+| 8   | docs and code drift | TRACKER, ADR list and hub page disagree                             | M   | M   | Hub generates from `docs/`; `check-agents` checks links and ADR index                   | Statuses are not checked against real apps or notes          |
+| 9   | tooling versions    | TypeScript 7 breaks dependency-cruiser (needs `typescript@6`)       | M   | L   | Pinned parser (PREFERENCES)                                                             | dependency-cruiser not installed yet, rule unenforced        |
+| 10  | scale of labs       | One Worker and one zone route per app: quota and route-limit growth | L   | M   | Few apps today                                                                          | Plan for Cloudflare route and Worker limits at about 10 labs |
+
+Highest exposure for the prototype step: 2 and 6 (production impact, weakest mitigation).

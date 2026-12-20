@@ -20,6 +20,10 @@ Types for `env` come from `wrangler types` (`worker-configuration.d.ts`, git-ign
 
 Removing a lab: delete `apps/<app>`, run `pnpm lab:deploy`, then `wrangler delete --name <app>` and `--name <app>-stage` (ADR-0005).
 
+## SEO, icons and crawl files
+
+Head tags come from `shared/site-meta.ts` (same source as react-app, [ADR-0009](../../docs/adr/0009-seo-and-branding-share-one-source.md)). The module `src/modules/seo` serves `/lab/favicon.svg`, `favicon.ico`, `icon-*.png`, `apple-touch-icon.png`, `robots.txt` and `sitemap.xml` (`/lab/` plus each lab in `LAB_APPS`). Icons are `shared/brand/*` embedded as base64 by `pnpm gen` into the git-ignored `icons.gen.ts`. On `stage.` hosts every response carries `X-Robots-Tag: noindex, nofollow` and the pages a `noindex` meta. Tests: `src/seo.test.ts`.
+
 ## The `/lab/` page
 
 Order is by how often it is needed: live labs first, then how a lab works, the curriculum (with what is in progress now), decisions and references.

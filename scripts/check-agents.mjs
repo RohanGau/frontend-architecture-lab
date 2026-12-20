@@ -1,14 +1,22 @@
 #!/usr/bin/env node
 // Validates the agent context: skills against the Agent Skills spec (agentskills.io),
 // required memory files, the .claude/skills symlink, and relative Markdown links.
+// Also: every ADR is indexed in TRACKER, and TRACKER's "Decisions" section links the sibling repos' ADRs.
 // Zero dependencies. Exit code 1 on any error.
+// This file is byte-identical in js-fundamentals, data-structure-and-algorithm and frontend-architecture-lab
+// (enforced by frontend-architecture-lab/scripts/check-consistency.mjs). Repo-specific checks go in
+// scripts/check-agents.local.mjs, never here.
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
 const fail = (file, msg) => errors.push(`${relative(root, file) || file}: ${msg}`);
+
+// Repo-specific additions: { required: string[], check(ctx): void | Promise<void> }.
+const localFile = join(root, 'scripts/check-agents.local.mjs');
+const local = existsSync(localFile) ? await import(pathToFileURL(localFile).href) : {};
 
 const REQUIRED = [
   'AGENTS.md',
@@ -17,7 +25,7 @@ const REQUIRED = [
   'docs/agents/HANDOFF.md',
   'docs/agents/PREFERENCES.md',
   'docs/agents/GLOSSARY.md',
-  'docs/curriculum/roadmap.txt',
+  ...(local.required ?? []),
 ];
 for (const f of REQUIRED) if (!existsSync(join(root, f))) fail(f, 'required file missing');
 
@@ -98,6 +106,34 @@ for (const file of markdownFiles(root)) {
     if (!existsSync(target)) fail(file, `broken link ${href}`);
   }
 }
+
+// Every ADR must be indexed in TRACKER (link or `docs/adr/NNNN` reference).
+const trackerText = readFileSync(join(root, 'docs/TRACKER.md'), 'utf8');
+const ownIndex = trackerText.replace(/https:\/\/github\.com\/\S+/g, '');
+for (const f of readdirSync(join(root, 'docs/adr')).filter((f) => /^\d{4}-.*\.md$/.test(f)))
+  if (!new RegExp(`adr/${f.slice(0, 4)}\\b`).test(ownIndex))
+    fail('docs/TRACKER.md', `ADR ${f} is not indexed in TRACKER`);
+
+// TRACKER's "Decisions" section links each sibling repo's ADRs (GitHub URLs, so they survive a
+// single-repo CI checkout). When the sibling is checked out next to this repo, the file must exist.
+const REPOS = ['js-fundamentals', 'data-structure-and-algorithm', 'frontend-architecture-lab'];
+const self = basename(root);
+if (!/^## Decisions\b/m.test(trackerText))
+  fail('docs/TRACKER.md', 'missing a "## Decisions" section (shared ADR index)');
+const SIBLING_ADR =
+  /https:\/\/github\.com\/RohanGau\/([a-z-]+)\/blob\/[^/]+\/(docs\/adr\/[^)\s#]+)/g;
+const linked = new Set();
+for (const [, repo, path] of trackerText.matchAll(SIBLING_ADR)) {
+  linked.add(repo);
+  const sibling = resolve(root, '..', repo);
+  if (REPOS.includes(repo) && existsSync(sibling) && !existsSync(join(sibling, path)))
+    fail('docs/TRACKER.md', `sibling ADR link points at a missing file: ${repo}/${path}`);
+}
+if (REPOS.includes(self))
+  for (const repo of REPOS.filter((r) => r !== self))
+    if (!linked.has(repo)) fail('docs/TRACKER.md', `"## Decisions" links no ADR of ${repo}`);
+
+if (local.check) await local.check({ root, fail, trackerText, LINK });
 
 if (errors.length) {
   console.error(`check-agents: ${errors.length} problem(s)\n  ${errors.join('\n  ')}`);
