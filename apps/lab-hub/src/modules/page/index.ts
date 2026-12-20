@@ -1,7 +1,15 @@
+import {
+  AUTHOR_LD,
+  SITE,
+  buildHead,
+  originFor,
+  pageTitle,
+  type SiteEnv,
+} from '../../../../../shared/site-meta.ts';
 import type { Decision, Docs, Topic } from '../docs/index.ts';
 
 export type LabCard = { slug: string; title: string; topic?: string };
-export type PageContext = { apps: LabCard[]; docs: Docs; stage: boolean };
+export type PageContext = { apps: LabCard[]; docs: Docs; env: SiteEnv };
 
 export const REPO = 'https://github.com/RohanGau/frontend-architecture-lab';
 const GH = 'https://github.com/RohanGau';
@@ -102,21 +110,27 @@ footer p{margin:0;padding-top:1.5rem;border-top:1px solid var(--line)}
 @media (max-width:720px){.bar nav{display:none}.hero{padding-top:2rem}.lede{font-size:1.02rem}.stats{display:grid;grid-template-columns:repeat(4,auto);gap:.75rem;justify-content:space-between}.stats dd{font-size:1.25rem}.stats dt{font-size:.72rem;line-height:1.25}.loop{grid-template-columns:repeat(2,1fr)}.topics li{grid-template-columns:2rem 1fr auto}.topics .w{grid-column:2/-1;grid-row:2}.adr li{grid-template-columns:3rem 1fr}.adr .st{grid-column:2}}
 `;
 
-const page = (title: string, body: string, stage: boolean) => `<!doctype html>
-<html lang="en">
+type PageMeta = {
+  title: string;
+  path: string;
+  description?: string;
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+};
+
+const page = (meta: PageMeta, body: string, env: SiteEnv) => `<!doctype html>
+<html lang="${SITE.language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Frontend architecture and system design practice: small deployed labs, decision records and measured evidence.">
-<title>${escape(title)}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233451b2'/%3E%3Cpath d='M9 8v16h14' stroke='white' stroke-width='3.5' fill='none'/%3E%3C/svg%3E">
+${buildHead({ env, iconBase: '/lab/', ...meta })}
 <style>${STYLES}</style>
 </head>
 <body>
 <a class="skip" href="#labs">Skip to labs</a>
 <header class="bar"><div>
 <a class="crumb" href="/lab/">rohangautam.dev<span>/</span>lab</a>
-${stage ? '<span class="badge" title="develop branch">stage</span>' : ''}
+${env === 'stage' ? '<span class="badge" title="develop branch">stage</span>' : ''}
 <nav aria-label="Sections"><a href="/lab/#labs">Labs</a><a href="/lab/#curriculum">Curriculum</a><a href="/lab/#decisions">Decisions</a><a href="/lab/#references">References</a></nav>
 </div></header>
 ${body}
@@ -151,7 +165,7 @@ function decisionRow(d: Decision): string {
   return `<li><span class="id">${d.id}</span><a href="${REPO}/blob/main/${d.path}">${escape(d.title)}</a><span class="st">${escape(d.status)}</span></li>`;
 }
 
-export function renderIndex({ apps, docs, stage }: PageContext): string {
+export function renderIndex({ apps, docs, env }: PageContext): string {
   const live = new Set(apps.map((a) => a.slug));
   const topics = [...docs.core, ...docs.special];
   const active = topics.filter((t) => t.status === 'in progress');
@@ -163,7 +177,25 @@ export function renderIndex({ apps, docs, stage }: PageContext): string {
       : `<ul class="cards">\n${apps.map(card).join('\n')}\n</ul>`;
 
   return page(
-    'Frontend Architecture Lab · rohangautam.dev',
+    {
+      title: `${SITE.name} – ${SITE.author}`,
+      path: '/lab/',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: SITE.name,
+        description: SITE.description,
+        url: `${originFor(env)}/lab/`,
+        inLanguage: SITE.language,
+        author: AUTHOR_LD,
+        isPartOf: { '@type': 'WebSite', name: SITE.author, url: originFor(env) },
+        hasPart: apps.map((a) => ({
+          '@type': 'WebApplication',
+          name: a.title,
+          url: `${originFor(env)}/lab/${a.slug}/`,
+        })),
+      },
+    },
     `<main id="top">
 <div class="hero">
 <p class="eyebrow">System design practice · frontend</p>
@@ -233,19 +265,19 @@ ${active.length ? `<h3>Now</h3><ul class="now">${active.map((t) => `<li>${escape
 </div>
 </section>
 </main>`,
-    stage
+    env
   );
 }
 
-export function renderNotFound(path: string, stage: boolean): string {
+export function renderNotFound(path: string, env: SiteEnv): string {
   return page(
-    'Lab not found · rohangautam.dev',
+    { title: pageTitle('Lab not found'), path: '/lab/', noindex: true },
     `<main id="labs"><div class="hero">
 <p class="eyebrow">404</p>
 <h1>Lab not found</h1>
 <p class="lede">Nothing is published at <code>${escape(path)}</code>. A lab only appears after its checks pass and it deploys.</p>
 <p><a href="/lab/">See all labs</a></p>
 </div></main>`,
-    stage
+    env
   );
 }

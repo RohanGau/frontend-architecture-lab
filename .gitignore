@@ -19,3 +19,4 @@ __pycache__/
 *.report.html
 worker-configuration.d.ts
 apps/lab-hub/src/modules/docs/docs.gen.ts
+apps/lab-hub/src/modules/seo/icons.gen.ts

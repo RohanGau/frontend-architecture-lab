@@ -25,7 +25,8 @@ describe('lab-hub', () => {
     expect(html).toContain('<a href="/lab/react-app/">React app</a>');
     expect(html).not.toContain('Bad Slug');
     expect(html).toContain('&lt;script&gt;');
-    expect(html).not.toMatch(/<script/);
+    // The only <script> is the non-executable JSON-LD block.
+    expect(html.match(/<script[^>]*>/g)).toEqual(['<script type="application/ld+json">']);
   });
 
   it('allows exactly its inline style by hash, and nothing else of its own', async () => {

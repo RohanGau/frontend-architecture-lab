@@ -4,7 +4,7 @@
   "private": true,
   "lab": {
     "title": "React app",
-    "topic": "Baseline Vite + React 19 Worker"
+    "topic": "Techie walkthrough of the labs, built on shadcn/ui"
   },
   "type": "module",
   "engines": {

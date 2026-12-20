@@ -4,6 +4,19 @@ React 19 + Vite + TypeScript single-page app, deployed as a **Cloudflare Worker 
 
 The mount path is set in three places that must agree ([ADR-0004](../../docs/adr/0004-labs-mount-under-lab-path.md)): `base` in `vite.config.ts`, `assets.base_path` and `routes` in `wrangler.toml`, and the paths in `public/_headers`.
 
+## Walkthrough page
+
+The page is a techie walkthrough with the same three regions for every app: titles in the left `nav`, the selected app's overview in `main` (the "Open app" link first), and its topics in the right `aside`. The selection is the URL hash, `#/app/<id>`, so every view is linkable. Below `lg` the regions stack in the same order.
+
+- `src/components/walkthrough/WalkthroughLayout.tsx`: the one layout component (props: `apps`, `topics`, `noteHref`).
+- `src/lib/walkthrough-data.ts`: the `apps` list (hand-written) and `topics`, parsed from `docs/TRACKER.md` by `src/lib/walkthrough.ts` through a Vite `?raw` import ([ADR-0008](../../docs/adr/0008-walkthrough-layout-lives-in-react-app.md)).
+- **Add an app:** append a `WalkApp` entry to `apps` (omit `url` and set `noUrlReason` for one that is not deployed). **Add a topic:** add a row to a table in `docs/TRACKER.md`; a "Lives in" cell that starts with `rohan-fullstack-lab` maps to that entry, any other to `frontend-architecture-lab`. To map a topic to a different app, extend `appIdFor` in `src/lib/walkthrough.ts`.
+- `App.test.tsx` checks landmarks, selection, the Open app link, axe, and that the parsed topics match the TRACKER rows.
+
+## SEO and branding
+
+`index.html` holds only a `<!--seo-head-->` marker; `seo-plugin.ts` replaces it at build time with the tags from `shared/site-meta.ts` (title, description, canonical, Open Graph, Twitter, theme-color, robots, icon links, JSON-LD) ([ADR-0009](../../docs/adr/0009-seo-and-branding-share-one-source.md)). Icons in `public/` are copies of `shared/brand/`. A `CLOUDFLARE_ENV=stage` build (`pnpm build:stage`) emits `noindex, nofollow` in the meta tag and as `X-Robots-Tag` in `dist/_headers`. Tests: `src/seo.test.ts`. Change site-wide text in `shared/site-meta.ts`, page text in `seo-plugin.ts`.
+
 ## Develop
 
 Run from the repo root (or drop `--filter react-app` inside `apps/react-app`):

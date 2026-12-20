@@ -1,5 +1,7 @@
+import { STAGE_ROBOTS_HEADER, envFromHost } from '../../../shared/site-meta.ts';
 import { parseLabApps } from './modules/catalog/index.ts';
 import { DOCS } from './modules/docs/index.ts';
+import { crawlAsset } from './modules/seo/index.ts';
 import { STYLES, renderIndex, renderNotFound } from './modules/page/index.ts';
 
 // Env is generated from wrangler.toml by `wrangler types` (worker-configuration.d.ts).
@@ -13,7 +15,7 @@ const sha256 = async (text: string) => {
 
 // The only inline style is allowed by hash; no script of ours runs. The Cloudflare Web Analytics
 // beacon is injected into HTML by the zone, so it is allowed as on the rest of the site.
-async function headers(): Promise<Record<string, string>> {
+async function headers(stage: boolean): Promise<Record<string, string>> {
   styleHash ??= sha256(STYLES);
   return {
     'Content-Type': 'text/html; charset=utf-8',
@@ -21,10 +23,12 @@ async function headers(): Promise<Record<string, string>> {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
+    // Stage is never indexed, for HTML and for every file the hub serves (ADR-0009).
+    ...(stage ? { 'X-Robots-Tag': STAGE_ROBOTS_HEADER } : {}),
     'Content-Security-Policy': [
       "default-src 'none'",
       `style-src 'sha256-${await styleHash}'`,
-      'img-src data:',
+      "img-src 'self' data:",
       'script-src https://static.cloudflareinsights.com',
       'connect-src https://cloudflareinsights.com',
       "base-uri 'none'",
@@ -34,7 +38,7 @@ async function headers(): Promise<Record<string, string>> {
   };
 }
 
-export async function handle(request: Request, env: HubEnv): Promise<Response> {
+export async function handle(request: Request, env_: HubEnv): Promise<Response> {
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -42,14 +46,31 @@ export async function handle(request: Request, env: HubEnv): Promise<Response> {
   if (url.pathname === '/lab') {
     return Response.redirect(`${url.origin}/lab/${url.search}`, 308);
   }
-  const stage = url.hostname.startsWith('stage.');
+  const env = envFromHost(url.hostname);
+  const stage = env === 'stage';
+  const labApps = parseLabApps(env_.LAB_APPS);
+  const asset = crawlAsset(
+    url.pathname,
+    env,
+    labApps.map((a) => a.slug)
+  );
+  if (asset) {
+    return new Response(request.method === 'HEAD' ? null : asset.body, {
+      status: 200,
+      headers: {
+        ...(await headers(stage)),
+        'Content-Type': asset.type,
+        'Cache-Control': asset.cache,
+      },
+    });
+  }
   const index = url.pathname === '/lab/';
   const html = index
-    ? renderIndex({ apps: parseLabApps(env.LAB_APPS), docs: DOCS, stage })
-    : renderNotFound(url.pathname, stage);
+    ? renderIndex({ apps: labApps, docs: DOCS, env })
+    : renderNotFound(url.pathname, env);
   return new Response(request.method === 'HEAD' ? null : html, {
     status: index ? 200 : 404,
-    headers: await headers(),
+    headers: await headers(stage),
   });
 }
 
