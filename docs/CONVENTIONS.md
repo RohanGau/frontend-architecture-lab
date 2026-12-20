@@ -4,19 +4,21 @@ The standard shared by `js-fundamentals`, `data-structure-and-algorithm` and `fr
 
 ## Toolchain (same versions everywhere)
 
-| Tool                 | Version                                 |
-| -------------------- | --------------------------------------- |
-| Node                 | 24 (`.nvmrc`), `engines.node` >=22.19.0 |
-| pnpm                 | 10.14.0 (`packageManager`)              |
-| TypeScript           | ^5.9.3                                  |
-| Vite                 | ^8.4.2                                  |
-| Vitest               | ^5.1.2 (and `@vitest/ui` to match)      |
-| @vitejs/plugin-react | ^6.3.1                                  |
-| @types/node          | ^26.6.11                                |
-| Prettier             | ^3.10.3                                 |
-| Wrangler             | ^4.173.1                                |
-| @lhci/cli            | 0.17.0 (pinned)                         |
-| React / React DOM    | ^19.3.1                                 |
+| Tool                 | Version                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node                 | 24 (`.nvmrc`), `engines.node` >=22.19.0                                                                                                                                               |
+| pnpm                 | 10.14.0 (`packageManager`)                                                                                                                                                            |
+| TypeScript           | ^5.9.3                                                                                                                                                                                |
+| Vite                 | ^8.4.2                                                                                                                                                                                |
+| Vitest               | ^5.1.2 (and `@vitest/ui` to match)                                                                                                                                                    |
+| @vitejs/plugin-react | ^6.3.1                                                                                                                                                                                |
+| @types/node          | ^26.6.11                                                                                                                                                                              |
+| Prettier             | ^3.10.3                                                                                                                                                                               |
+| Wrangler             | ^4.173.1                                                                                                                                                                              |
+| @lhci/cli            | 0.17.0 (pinned)                                                                                                                                                                       |
+| React / React DOM    | ^19.3.1                                                                                                                                                                               |
+| Tailwind CSS         | ^4.3.5 (with `@tailwindcss/vite`)                                                                                                                                                     |
+| shadcn/ui deps       | class-variance-authority ^0.7.1, clsx ^2.1.1, tailwind-merge ^3.7.3, lucide-react ^1.94.0, @radix-ui/react-slot ^1.5.4, @radix-ui/react-tabs ^1.2.6, @radix-ui/react-separator ^1.2.4 |
 
 Only repos that use a tool carry it. Bump all three together; `data-structure-and-algorithm/package.json` is the reference.
 
@@ -51,9 +53,19 @@ Skills: `save-context` in all three, plus one `start-<x>` for the repo's unit of
 
 `scripts/check-agents.mjs` is byte-identical in all three (skills spec, memory files, links, every ADR indexed in TRACKER, sibling ADR links). Repo-specific checks live in `scripts/check-agents.local.mjs`.
 
+## UI library
+
+Every browser UI (LAB `apps/react-app`, DSA playground, JS playground) uses the same shadcn/ui setup: style `new-york`, base colour `neutral`, Tailwind 4, Radix primitives, `cva`, `lucide-react`. Components are copied in, not installed, so the files are byte-identical across repos and checked by `pnpm consistency`:
+
+- `lib/utils.ts` (`cn`), `components/ui/*.tsx` and `styles/theme.css` (neutral oklch tokens, light `:root` and `.dark`, plus `--success`).
+- They live under the UI source root, which `@/` points to: `apps/react-app/src` (LAB), `playground/src` (DSA), `playground` (JS). Add `@` to the Vite `resolve.alias` and to tsconfig `paths`.
+- `components.json` is the shadcn CLI config and differs only in the `css` path. Add components with `pnpm dlx shadcn@latest add <name>` in one repo, then copy the new file into the other two.
+- Playgrounds are dark-only (`<html class="dark">` set statically, no inline script because of CSP); `react-app` stays light. Hand-written CSS is allowed for layout and content only, inside `@layer components`, using theme tokens; no global `button`/`input` rules.
+- `rohan-fullstack-lab` keeps its own production theme and MUI admin; it is not part of this standard.
+
 ## Consistency check
 
-`pnpm consistency` in `frontend-architecture-lab` (`scripts/check-consistency.mjs`) diffs the shared files across the three repos (`.nvmrc`, `.prettierrc`, hooks, ignore-file base blocks, CI job layout, tool versions, `check-agents.mjs`, `AGENTS.md` skeleton, this file) and exits 1 on drift. It needs the repos side by side, so it is not part of `verify` or CI. Run it after changing anything listed here. Its `EXCEPTIONS` table mirrors the exceptions below.
+`pnpm consistency` in `frontend-architecture-lab` (`scripts/check-consistency.mjs`) diffs the shared files across the three repos (`.nvmrc`, `.prettierrc`, hooks, ignore-file base blocks, CI job layout, tool versions, the shared UI files, `check-agents.mjs`, `AGENTS.md` skeleton, this file) and exits 1 on drift. It needs the repos side by side, so it is not part of `verify` or CI. Run it after changing anything listed here. Its `EXCEPTIONS` table mirrors the exceptions below.
 
 ## Teaching minimum per item
 

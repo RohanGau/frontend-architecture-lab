@@ -17,6 +17,7 @@ _Last updated: 2026-12-20, WS7 cross-repo docs, skills parity and consistency ch
 
 - Gap pass (2026-12-20): `pnpm verify` green. Added ADR-0007 to TRACKER; `check-agents` now fails if an ADR is missing from TRACKER. Drafted [ARD.md](../ARD.md) (drivers, ASRs, sliders) and [RISKSTORMING.md](../RISKSTORMING.md) (10 pre-filled risks); both rows now `in progress`. architecture.mmd gained `/dsa/` and the CI deployer. Tests: lab-hub +4 (headers, HEAD, landmarks, parseAdr), react-app +2 (landmark, keyboard).
 - WS6: topic notes in `docs/topics/` for the four `in progress` rows (evidence recorded, user steps left blank); `scripts/smoke.mjs` + `pnpm smoke` + CI step after `lab:deploy` (URLs from lab manifests; GitLab does not deploy, so not mirrored); axe tests in react-app and lab-hub (`vitest-axe`, `axe-core`, `jsdom` in the catalog; color-contrast left to Lighthouse); dependency-cruiser in `apps/lab-hub` (`lint:deps` inside `lint`); `check-agents` fails a `done` TRACKER row without an existing link; AGENTS says "one of four"; TRACKER lists sibling repos; hub links `/js/`.
+- Shared shadcn/ui library (docs/CONVENTIONS.md, "UI library"): UI files are copied in and kept byte-identical; `pnpm consistency` in frontend-architecture-lab checks them. Add a component in one repo, then copy it to the other two.
 
 ## Next
 

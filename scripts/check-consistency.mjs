@@ -74,6 +74,60 @@ for (const f of [
 ])
   same(`file ${f}`, (r) => read(r, f));
 
+const pkg = (r) => JSON.parse(read(r, 'package.json'));
+
+// 1b. Shared UI library (docs/CONVENTIONS.md, "UI library"): same files under each repo's UI root.
+const UI_ROOT = { [JS]: 'playground', [DSA]: 'playground/src', [LAB]: 'apps/react-app/src' };
+const uiFiles = (r) => {
+  const out = [];
+  const walk = (rel) => {
+    const abs = join(dir(r), UI_ROOT[r], rel);
+    if (!existsSync(abs)) return;
+    for (const e of readdirSync(abs, { withFileTypes: true }))
+      e.isDirectory() ? walk(join(rel, e.name)) : out.push(join(rel, e.name));
+  };
+  walk('components/ui');
+  return [...out, 'lib/utils.ts', 'styles/theme.css'].sort();
+};
+same('ui file list', (r) => uiFiles(r).join('\n'));
+for (const f of uiFiles(LAB)) same(`ui ${f}`, (r) => read(r, join(UI_ROOT[r], f)));
+same(
+  'ui components.json',
+  (r) =>
+    read(r, r === LAB ? 'apps/react-app/components.json' : 'components.json')?.replace(
+      /"css": "[^"]*"/,
+      '"css": "-"'
+    ) ?? null
+);
+const UI_PKG = {
+  [JS]: 'package.json',
+  [DSA]: 'package.json',
+  [LAB]: 'apps/react-app/package.json',
+};
+const UI_DEPS = [
+  'tailwindcss',
+  '@tailwindcss/vite',
+  'class-variance-authority',
+  'clsx',
+  'tailwind-merge',
+  'lucide-react',
+  '@radix-ui/react-slot',
+  '@radix-ui/react-tabs',
+  '@radix-ui/react-separator',
+];
+const uiPkgDeps = (r) => {
+  const p = JSON.parse(read(r, UI_PKG[r]));
+  return { ...p.dependencies, ...p.devDependencies };
+};
+for (const r of REPOS) {
+  const all = uiPkgDeps(r);
+  for (const d of UI_DEPS) if (!all[d]) fail('ui deps', `${r}: missing ${d}`);
+}
+same('ui dep versions', (r) => {
+  const all = uiPkgDeps(r);
+  return UI_DEPS.map((d) => `${d}@${all[d]}`).join('\n');
+});
+
 // 2. Hooks and lint-staged.
 for (const h of ['pre-commit', 'pre-push']) same(`hook ${h}`, (r) => read(r, `.husky/${h}`));
 same('lint-staged', (r) => {
@@ -116,7 +170,6 @@ same('ci job vitals steps', (r) => ci[r]?.jobs.vitals?.steps ?? null);
 same('ci job deploy steps', (r) => ci[r]?.jobs.deploy?.steps ?? null);
 
 // 5. package.json: scripts, engines, packageManager, tool versions.
-const pkg = (r) => JSON.parse(read(r, 'package.json'));
 same('engines', (r) => JSON.stringify(pkg(r).engines));
 same('packageManager', (r) => pkg(r).packageManager);
 for (const s of ['check', 'typecheck', 'test', 'build', 'vitals', 'format', 'verify', 'prepare'])
