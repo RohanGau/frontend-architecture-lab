@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTracker } from './modules/docs/index.ts';
+import { parseAdr, parseTracker } from './modules/docs/index.ts';
 import { inline } from './modules/page/index.ts';
 import { handle } from './worker.ts';
 
@@ -87,5 +87,44 @@ describe('docs rendering', () => {
     ]);
     expect(special.map((t) => t.title)).toEqual(['B']);
     expect(() => parseTracker(md('started'))).toThrow(/unknown status/);
+  });
+});
+
+describe('lab-hub hardening', () => {
+  it('sends security headers on the index and the 404', async () => {
+    for (const path of ['/lab/', '/lab/nope']) {
+      const res = await get(path);
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(res.headers.get('x-frame-options')).toBe('DENY');
+      const csp = res.headers.get('content-security-policy') ?? '';
+      expect(csp).toContain("default-src 'none'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(csp).not.toContain('unsafe-inline');
+    }
+  });
+
+  it('answers HEAD with headers and no body', async () => {
+    const res = await handle(new Request('https://rohangautam.dev/lab/', { method: 'HEAD' }), {});
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('');
+  });
+
+  it('renders the index with a main landmark and a document language', async () => {
+    const html = await (await get('/lab/')).text();
+    expect(html).toMatch(/<html[^>]* lang="en"/);
+    expect(html).toContain('<main');
+    expect(html).toContain('<h1');
+  });
+});
+
+describe('parseAdr', () => {
+  it('reads id, title and status from an ADR file', () => {
+    expect(parseAdr('0009-x.md', '---\nstatus: proposed\n---\n\n# Use X\n')).toEqual({
+      id: '0009',
+      title: 'Use X',
+      status: 'proposed',
+      path: 'docs/adr/0009-x.md',
+    });
+    expect(() => parseAdr('x.md', '# T')).toThrow(/NNNN/);
   });
 });

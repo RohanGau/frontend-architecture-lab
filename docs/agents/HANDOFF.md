@@ -2,7 +2,7 @@
 
 Rolling state of the work. **Overwrite** the sections below at the end of every session (skill: `save-context`); git history keeps the old versions. Keep it under 60 lines.
 
-_Last updated: 2026-12-15, Web Vitals gate for every lab (ADR-0007)._
+_Last updated: 2026-12-20, gap analysis pass: tracker, ARD and RISKSTORMING drafts, tests._
 
 ## Now
 
@@ -13,11 +13,15 @@ _Last updated: 2026-12-15, Web Vitals gate for every lab (ADR-0007)._
 - react-app: inline favicon (fixes a `/favicon.ico` 404 console error) and CSP now allows the Cloudflare beacon, so field LCP/INP/CLS get reported.
 - Sibling repo `data-structure-and-algorithm` is live at `/dsa/`.
 
+- Gap pass (2026-12-20): `pnpm verify` green. Added ADR-0007 to TRACKER; `check-agents` now fails if an ADR is missing from TRACKER. Drafted [ARD.md](../ARD.md) (drivers, ASRs, sliders) and [RISKSTORMING.md](../RISKSTORMING.md) (10 pre-filled risks); both rows now `in progress`. architecture.mmd gained `/dsa/` and the CI deployer. Tests: lab-hub +4 (headers, HEAD, landmarks, parseAdr), react-app +2 (landmark, keyboard).
+
 ## Next
 
 1. After the user pushes `develop`: check the GitHub `verify` run passes the "Web Vitals budgets" step (about 1 min); check the GitLab pipeline if mirrored. Then curl `https://stage.rohangautam.dev/lab/react-app/` and confirm the CSP includes `cloudflareinsights`.
 2. PR `develop` → `main`.
-3. Run `start-topic` for **Pragmatic software architecture**; then **C4** L3 for `apps/web`; then **How deep is your DOM?** with `perf-audit`.
+3. **You:** confirm the ARD slider order, run the riskstorming session on RISKSTORMING.md, then do the decision matrix and ADR-0008 (rendering).
+4. Gaps left: no `docs/topics/` notes yet; no post-deploy smoke test in CI; dependency-cruiser not installed; no axe-based a11y test; production-repo tracker rows (core 1-7) all `todo` with no branches.
+5. Run `start-topic` for **Pragmatic software architecture**; then **C4** L3 for `apps/web`; then **How deep is your DOM?** with `perf-audit`.
 
 ## Waiting on the user (production side, not for agents)
 
@@ -35,4 +39,4 @@ _Last updated: 2026-12-15, Web Vitals gate for every lab (ADR-0007)._
 
 ## Suggested commit
 
-`ci(vitals): Lighthouse CI gate with Core Web Vitals budgets for every lab`
+`docs: ARD and riskstorming drafts, ADR index check; test: hub headers and react-app a11y`

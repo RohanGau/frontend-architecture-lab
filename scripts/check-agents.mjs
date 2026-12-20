@@ -99,6 +99,12 @@ for (const file of markdownFiles(root)) {
   }
 }
 
+// Every ADR must be listed in TRACKER (it is the index, ADR-0001).
+const trackerText = readFileSync(join(root, 'docs/TRACKER.md'), 'utf8');
+for (const f of readdirSync(join(root, 'docs/adr')).filter((f) => /^\d{4}-.*\.md$/.test(f)))
+  if (!trackerText.includes(`docs/adr/${f.slice(0, 4)}\``))
+    fail('docs/TRACKER.md', `ADR ${f} is not listed under "Decisions already recorded"`);
+
 if (errors.length) {
   console.error(`check-agents: ${errors.length} problem(s)\n  ${errors.join('\n  ')}`);
   process.exit(1);

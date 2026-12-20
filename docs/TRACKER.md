@@ -19,25 +19,25 @@ Status: `todo` · `in progress` · `done` (link the PR, ADR or app when done).
 
 ## Special topics
 
-| Topic                                            | Lives in                                                                      | Status      |
-| ------------------------------------------------ | ----------------------------------------------------------------------------- | ----------- |
-| Pragmatic software architecture ("just enough")  | `docs/` here: drivers + C4 (`architecture.mmd`)                               | in progress |
-| Web Browser Engineering, part 1                  | `python/browser-engineering` (here)                                           | todo        |
-| Birds and frogs                                  | `rohan-fullstack-lab` (audit a real patch, `docs/rfc/RFC-001.md`)             | todo        |
-| Building software is a losing game               | `rohan-fullstack-lab` (`COMPLEXITY_AUDIT.md` for one module)                  | todo        |
-| Astro + shared element / view transitions        | `apps/astro-faux-spa` (here)                                                  | todo        |
-| AI web apps with Replicate, Astro & Preact       | `apps/astro-replicate` (here)                                                 | todo        |
-| Web sustainability & bundle size                 | `rohan-fullstack-lab/apps/web` (bundle + `@tgwf/co2` budget)                  | todo        |
-| Maxi Ferreira synthesis                          | Covered by the Donut, DOM depth, Lighthouse and TanStack DB rows              | todo        |
-| Fundamentals of frontend architecture (4 stages) | `docs/` here (design doc, sequence diagram) + boundary rules in fullstack-lab | todo        |
-| The least worst architecture                     | `docs/` here (`ARD.md`, trade-off sliders, decision matrix)                   | todo        |
-| Visualizing frontend architecture (C4)           | `docs/architecture.mmd` (L1–L2 drafted); L3–L4 for `apps/web` next            | in progress |
-| Modular monoliths & module boundaries            | `rohan-fullstack-lab/apps/admin-panel` (eslint-plugin-boundaries)             | todo        |
-| Lighthouse user flows                            | `rohan-fullstack-lab/apps/web` (Puppeteer + Lighthouse `startFlow`)           | todo        |
-| TanStack DB, local-first sync                    | `apps/local-first-sync` (here, Docker Postgres + ElectricSQL)                 | todo        |
-| Riskstorming & designing for change              | `docs/RISKSTORMING.md` here, over `architecture.mmd`                          | todo        |
-| How deep is your DOM?                            | `rohan-fullstack-lab/apps/web` (measure, flatten, re-measure)                 | todo        |
-| RSC composition & donut components               | `rohan-fullstack-lab/apps/web` (App Router)                                   | todo        |
+| Topic                                            | Lives in                                                                                        | Status      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- | ----------- |
+| Pragmatic software architecture ("just enough")  | `docs/` here: drivers + C4 (`architecture.mmd`)                                                 | in progress |
+| Web Browser Engineering, part 1                  | `python/browser-engineering` (here)                                                             | todo        |
+| Birds and frogs                                  | `rohan-fullstack-lab` (audit a real patch, `docs/rfc/RFC-001.md`)                               | todo        |
+| Building software is a losing game               | `rohan-fullstack-lab` (`COMPLEXITY_AUDIT.md` for one module)                                    | todo        |
+| Astro + shared element / view transitions        | `apps/astro-faux-spa` (here)                                                                    | todo        |
+| AI web apps with Replicate, Astro & Preact       | `apps/astro-replicate` (here)                                                                   | todo        |
+| Web sustainability & bundle size                 | `rohan-fullstack-lab/apps/web` (bundle + `@tgwf/co2` budget)                                    | todo        |
+| Maxi Ferreira synthesis                          | Covered by the Donut, DOM depth, Lighthouse and TanStack DB rows                                | todo        |
+| Fundamentals of frontend architecture (4 stages) | `docs/` here (design doc, sequence diagram) + boundary rules in fullstack-lab                   | todo        |
+| The least worst architecture                     | `docs/` here ([ARD.md](ARD.md): drivers and sliders drafted; matrix and ADR next)               | in progress |
+| Visualizing frontend architecture (C4)           | `docs/architecture.mmd` (L1–L2 drafted); L3–L4 for `apps/web` next                              | in progress |
+| Modular monoliths & module boundaries            | `rohan-fullstack-lab/apps/admin-panel` (eslint-plugin-boundaries)                               | todo        |
+| Lighthouse user flows                            | `rohan-fullstack-lab/apps/web` (Puppeteer + Lighthouse `startFlow`)                             | todo        |
+| TanStack DB, local-first sync                    | `apps/local-first-sync` (here, Docker Postgres + ElectricSQL)                                   | todo        |
+| Riskstorming & designing for change              | [docs/RISKSTORMING.md](RISKSTORMING.md) here, over `architecture.mmd` (draft; session is yours) | in progress |
+| How deep is your DOM?                            | `rohan-fullstack-lab/apps/web` (measure, flatten, re-measure)                                   | todo        |
+| RSC composition & donut components               | `rohan-fullstack-lab/apps/web` (App Router)                                                     | todo        |
 
 ## Decisions already recorded
 
@@ -49,6 +49,7 @@ Status: `todo` · `in progress` · `done` (link the PR, ADR or app when done).
 - `docs/adr/0004` (here) — labs mount at `rohangautam.dev/lab/<app>/` via per-app zone routes; same-origin risk accepted. Amends `rohan-fullstack-lab/docs/adr/0002`.
 - `docs/adr/0005` (here) — `apps/lab-hub` owns `/lab`; apps opt in with a `lab` manifest; `pnpm lab:deploy` publishes only apps whose checks pass.
 - `docs/adr/0006` (here) — CI deploys by branch (`develop` → stage, `main` → production) through GitHub Environments; `main` protected.
+- `docs/adr/0007` (here) — blocking Lighthouse CI budgets (LCP, CLS, TBT, performance, accessibility) gate every lab via `pnpm vitals`.
 
 ## Apps not yet tied to a topic
 
