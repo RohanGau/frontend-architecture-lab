@@ -3,7 +3,7 @@
 // TBT stands in for INP because a lab run has no real user input.
 const { targets } = require('./scripts/vitals-targets.cjs');
 
-const { hub, apps } = targets();
+const { site, apps } = targets();
 
 module.exports = {
   ci: {
@@ -11,7 +11,7 @@ module.exports = {
       startServerCommand: 'node scripts/vitals-serve.mjs',
       startServerReadyPattern: 'vitals: ready',
       startServerReadyTimeout: 120000,
-      url: [hub.url, ...apps.map((a) => a.url)],
+      url: [...site.urls, ...apps.map((a) => a.url)],
       numberOfRuns: 3,
       settings: { chromeFlags: '--no-sandbox' },
     },

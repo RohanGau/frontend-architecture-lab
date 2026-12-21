@@ -91,7 +91,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Gated deploy of every lab app, then the /lab hub
+      - name: Gated deploy of every lab app, then the /lab docs site
         run: pnpm lab:deploy ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}
-      - name: Smoke test the live URLs (hub and every lab, from their manifests)
+      - name: Smoke test the live URLs (docs site and every lab, from their manifests)
         run: pnpm smoke ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}

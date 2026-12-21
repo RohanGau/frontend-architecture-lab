@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+@import '../styles/theme.css';
+@plugin '@tailwindcss/typography';
+
+/* Sticky header is h-14; anchors land below it. */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+/*
+ * Docs layout. One DOM copy of each region (nav, toc, main), placed by grid areas:
+ *   phone:   nav / toc / main stacked, nav and toc are closed disclosures
+ *   lg:      nav | toc above main
+ *   xl:      nav | main | toc
+ */
+.docs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'nav' 'toc' 'main';
+}
+.docs-nav {
+  grid-area: nav;
+}
+.docs-toc {
+  grid-area: toc;
+}
+.docs-main {
+  grid-area: main;
+}
+
+.docs-disclosure {
+  border-bottom: 1px solid var(--border);
+}
+.docs-summary {
+  cursor: pointer;
+  padding-block: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.docs-nav-scroll,
+.docs-toc-scroll {
+  padding-bottom: 1rem;
+}
+
+@media (width >= 64rem) {
+  .docs-grid {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-areas: 'nav toc' 'nav main';
+    column-gap: 2.5rem;
+  }
+  .docs-nav {
+    position: sticky;
+    top: 3.5rem;
+    align-self: start;
+    height: calc(100dvh - 3.5rem);
+    overflow-y: auto;
+    padding-block: 1.5rem;
+    border-right: 1px solid var(--border);
+    padding-right: 1rem;
+  }
+  .docs-nav .docs-disclosure {
+    border: 0;
+  }
+}
+
+@media (width >= 80rem) {
+  .docs-grid {
+    grid-template-columns: 16rem minmax(0, 1fr) 14rem;
+    grid-template-areas: 'nav main toc';
+  }
+  .docs-toc {
+    position: sticky;
+    top: 3.5rem;
+    align-self: start;
+    max-height: calc(100dvh - 3.5rem);
+    overflow-y: auto;
+    padding-block: 2rem;
+  }
+  .docs-toc .docs-disclosure {
+    border: 0;
+  }
+}
+
+/* Where the browser can style the disclosure body, keep it open on wide screens and drop the
+   toggle. Elsewhere the toggle stays, so the content is never unreachable. */
+@supports selector(::details-content) {
+  @media (width >= 64rem) {
+    .docs-nav .docs-summary {
+      display: none;
+    }
+    .docs-nav .docs-disclosure::details-content {
+      content-visibility: visible;
+      display: contents;
+    }
+  }
+  @media (width >= 80rem) {
+    .docs-toc .docs-summary {
+      display: none;
+    }
+    .docs-toc .docs-disclosure::details-content {
+      content-visibility: visible;
+      display: contents;
+    }
+  }
+}
+
+/* Markdown tables scroll inside their own region (Prose.tsx). */
+.table-scroll {
+  overflow-x: auto;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.prose .table-scroll table {
+  margin-block: 0;
+}
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+.prose :where(code):not(:where(pre *)) {
+  border-radius: 0.25rem;
+  background: var(--muted);
+  padding: 0.1em 0.3em;
+  font-weight: 400;
+}

@@ -14,7 +14,7 @@ C4Container
     Container(js, "js-fundamentals", "Sibling repo, served at /js/", "rohangautam.dev/js/*")
     Container(labs, "frontend-architecture-lab", "One Worker per app, own zone route", "rohangautam.dev/lab/<app>/*")
     Container(dsa, "data-structure-and-algorithm", "Sibling repo, served at /dsa/", "rohangautam.dev/dsa/*")
-    Container(labHub, "apps/lab-hub", "Cloudflare Worker", "rohangautam.dev/lab/ index and /lab 404")
+    Container(labHub, "site (lab docs)", "Next.js static export, assets-only Worker", "rohangautam.dev/lab/ docs, topics, ADRs, /lab 404")
     ContainerQueue(queue, "email-notifications-queue", "Cloudflare Queues")
     Container(emailWorker, "apps/worker-email", "Cloudflare Worker", "Sends transactional email")
     ContainerDb(r2, "R2", "Object storage", "Assets, Next.js incremental cache")
