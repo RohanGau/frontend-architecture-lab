@@ -76,6 +76,16 @@ for (const f of [
 
 const pkg = (r) => JSON.parse(read(r, 'package.json'));
 
+// 1a. Brand icons (ADR-0009): shared/brand here is the source; the playgrounds serve the same
+// bytes from playground/public. Compared as binary, not text.
+const BRAND_DIR = { [JS]: 'playground/public', [DSA]: 'playground/public', [LAB]: 'shared/brand' };
+const brandFiles = readdirSync(join(dir(LAB), BRAND_DIR[LAB])).sort();
+for (const f of brandFiles)
+  same(`brand ${f}`, (r) => {
+    const abs = join(dir(r), BRAND_DIR[r], f);
+    return existsSync(abs) ? readFileSync(abs).toString('base64') : null;
+  });
+
 // 1b. Shared UI library (docs/CONVENTIONS.md, "UI library"): same files under each repo's UI root.
 const UI_ROOT = { [JS]: 'playground', [DSA]: 'playground/src', [LAB]: 'apps/react-app/src' };
 const uiFiles = (r) => {
