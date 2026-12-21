@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -10,12 +11,13 @@ export default defineConfig(({ mode }) => ({
   // The Workers runtime plugin is not needed (or wanted) under Vitest.
   plugins: [react(), tailwindcss(), seoPlugin(), ...(mode === 'test' ? [] : [cloudflare()])],
   // `@/` is the UI source root in every repo (docs/CONVENTIONS.md, "UI library").
-  resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { port: 5175, strictPort: true },
   test: {
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    restoreMocks: true,
   },
 }));

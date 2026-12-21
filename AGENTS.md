@@ -81,7 +81,7 @@ Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` f
 
 ## Coding standards
 
-- **TypeScript** `strict: true` plus `noUncheckedIndexedAccess`, ESM only, no `any` (use `unknown` and narrow). Every app's `tsconfig.json` extends the root `tsconfig.base.json` and adds only its own `lib`, `jsx` and `types`. Prettier config in `.prettierrc` is the only formatter.
+- **TypeScript** `strict: true` plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns` and `verbatimModuleSyntax`, ESM only, no `any` (use `unknown` and narrow). Every app's `tsconfig.json` extends the root `tsconfig.base.json` and adds only its own `lib`, `jsx` and `types`. Prettier config in `.prettierrc` is the only formatter.
 - **Dependencies:** a dev tool used by two or more apps gets one version in the `catalog:` of `pnpm-workspace.yaml`, and apps reference it as `"catalog:"`. Node version: `.nvmrc` (CI reads it). Worker binding types come from `wrangler types`, not `@cloudflare/workers-types`.
 - **Modular monolith inside each app:** `src/modules/<domain>/` with one public `index.ts`; other modules import only that file; no cycles. Enforced with dependency-cruiser: `pnpm lint` in `apps/lab-hub` runs `lint:deps` (config `.dependency-cruiser.cjs`); copy both into any new app that has `src/modules/` (skill: `module-boundaries`).
 - **State:** server state in a query cache (TanStack Query/DB), UI state local to the component that owns it; lift only when two siblings need it. No global store by default.

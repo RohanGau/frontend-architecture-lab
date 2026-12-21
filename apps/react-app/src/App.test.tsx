@@ -4,6 +4,7 @@ import tracker from '../../../docs/TRACKER.md?raw';
 import packageJson from '../package.json?raw';
 import { axe } from 'vitest-axe';
 import { App } from './App';
+import { ErrorBoundary } from '@/components/app/ErrorBoundary';
 import { WalkthroughLayout } from '@/components/walkthrough/WalkthroughLayout';
 import { apps, topics } from '@/lib/walkthrough-data';
 import { parseTracker, type WalkApp } from '@/lib/walkthrough';
@@ -61,6 +62,33 @@ describe('selecting an app', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'React app' })).toBeInTheDocument();
   });
 
+  it('rewrites an unknown or malformed app hash to the app it shows', () => {
+    for (const hash of ['#/app/nope', '#/app/%E0']) {
+      window.location.hash = hash;
+      const { unmount } = render(<App />);
+      expect(screen.getByRole('heading', { level: 1, name: 'React app' })).toBeInTheDocument();
+      expect(window.location.hash).toBe('#/app/react-app');
+      unmount();
+    }
+  });
+
+  it('shows an empty state instead of a blank page when there are no apps', () => {
+    render(<WalkthroughLayout apps={[]} topics={[]} noteHref={(n) => n} />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'No apps to show' })).toBeInTheDocument();
+  });
+
+  it('skip link moves focus to the overview without changing the selected app', async () => {
+    const user = userEvent.setup();
+    window.location.hash = '#/app/lab-hub';
+    render(<App />);
+
+    await user.click(screen.getByRole('link', { name: 'Skip to content' }));
+
+    expect(screen.getByRole('main')).toHaveFocus();
+    expect(window.location.hash).toBe('#/app/lab-hub');
+  });
+
   it('shows an explicit empty state for an app with no topics', async () => {
     window.location.hash = '#/app/js-fundamentals';
     render(<App />);
@@ -111,6 +139,30 @@ describe('Open app action', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAccessibleDescription('Not deployed yet.');
     expect(screen.queryByRole('link', { name: /open planned app/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('ErrorBoundary', () => {
+  it('replaces a crashed tree with an alert and recovers on Try again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    let fail = true;
+    function Flaky() {
+      if (fail) throw new Error('boom');
+      return <p>recovered</p>;
+    }
+    render(
+      <ErrorBoundary>
+        <Flaky />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/Something went wrong.*boom/);
+    expect(screen.getByRole('link', { name: 'Lab index' })).toHaveAttribute('href', '/lab/');
+
+    fail = false;
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByText('recovered')).toBeInTheDocument();
   });
 });
 

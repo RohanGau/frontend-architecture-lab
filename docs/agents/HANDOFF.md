@@ -2,11 +2,15 @@
 
 Rolling state of the work. **Overwrite** the sections below at the end of every session (skill: `save-context`); git history keeps the old versions. Keep it under 60 lines.
 
-_Last updated: 2026-12-20, techie walkthrough page in react-app (ADR-0008)._
+_Last updated: 2026-12-20, foundation pass on react-app and lab-hub (responsive tiers, error handling, stricter tsconfig)._
 
 ## Now
 
-- SEO and branding (ADR-0009, uncommitted): `shared/site-meta.ts` is the one source for head tags (title pattern, canonical per env, OG/Twitter with the production image, theme-color `#0ea5e9`, robots, JSON-LD); `shared/brand/` holds the icons. react-app injects them via `seo-plugin.ts`; the hub serves `/lab/favicon.*`, `icon-*.png`, `apple-touch-icon.png`, `robots.txt`, `sitemap.xml` itself. Stage is `noindex` by meta plus `X-Robots-Tag`. Production's own `favicon.svg`/`icon-512`/`icon-192` are truncated or empty in git (details in ADR-0009), so only the intact 16/32/48 px icons are used and the larger ones are upscaled. Owner to-do in `rohan-fullstack-lab`: list `/lab/sitemap.xml` in root `robots.txt`, re-export the broken icons.
+- Foundation pass (uncommitted, `pnpm verify` and `pnpm vitals` green, react-app LCP about 760 ms, all 1.00):
+  - react-app layout has three tiers: phone (< `md`) one column with the app nav as one sideways-scrolling row (current app scrolled into view); tablet (`md`) nav column plus overview then topics; desktop (`lg`) three columns. Checked headless at 390, 768, 1024, 1440 px: no horizontal overflow, content starts at 136 px on phone (was 252).
+  - Errors: `ErrorBoundary` (alert, Try again, Lab index link) wraps `<App/>`; `main.tsx` throws a clear message if `#root` is missing and logs uncaught errors; empty `apps` shows a page, not `null`; unknown or malformed `#/app/<id>` is rewritten to the shown app; `<noscript>` text; skip link (moves focus, keeps the hash). lab-hub `handle` catches anything and answers a plain `500` (`no-store`) instead of Cloudflare's 1101 page.
+  - Config: root tsconfig adds `noImplicitOverride`, `noImplicitReturns`, `verbatimModuleSyntax`, `forceConsistentCasingInFileNames`; `@` alias uses `fileURLToPath`; Vitest `restoreMocks`; eslint gives Node globals only to config and test files.
+- SEO and branding (ADR-0009, committed `2295f9d`): `shared/site-meta.ts` is the one source for head tags (title pattern, canonical per env, OG/Twitter with the production image, theme-color `#0ea5e9`, robots, JSON-LD); `shared/brand/` holds the icons. react-app injects them via `seo-plugin.ts`; the hub serves `/lab/favicon.*`, `icon-*.png`, `apple-touch-icon.png`, `robots.txt`, `sitemap.xml` itself. Stage is `noindex` by meta plus `X-Robots-Tag`. Production's own `favicon.svg`/`icon-512`/`icon-192` are truncated or empty in git (details in ADR-0009), so only the intact 16/32/48 px icons are used and the larger ones are upscaled. Owner to-do in `rohan-fullstack-lab`: list `/lab/sitemap.xml` in root `robots.txt`, re-export the broken icons.
 - Walkthrough: `apps/react-app` is now the techie walkthrough (title nav left, overview + Open app middle, topics right; hash `#/app/<id>`). Apps in `src/lib/walkthrough-data.ts`, topics parsed from `docs/TRACKER.md` via `?raw`; no new shadcn files, so `pnpm consistency` is unchanged. Not yet seen on a real phone; headless Chrome shots only. Add an app: see react-app README.
 - WS7: added `pnpm consistency` (`scripts/check-consistency.mjs`): diffs the shared files of the three repos, exits 1 on drift, not in `verify`/CI. TRACKER has a shared Decisions index; AGENTS.md follows the shared skeleton (Quality gates split out of Commands); `check-agents.mjs` is identical everywhere, LAB-only checks in `check-agents.local.mjs`.
 - WS1 alignment: Prettier ^3.10.3, Wrangler ^4.173.1 (catalog), Vite ^8.4.2, lhci pinned 0.17.0; `vitals` is now its own CI job and `deploy` needs [verify, vitals] with timeouts 10/15/10; shared ignore bases; [docs/CONVENTIONS.md](../CONVENTIONS.md). `pre-push` stays affected-only (ADR-0003), listed as an exception. `.gitlab-ci.yml` now has the same split: `vitals` is its own job beside `verify`.
@@ -46,4 +50,4 @@ _Last updated: 2026-12-20, techie walkthrough page in react-app (ADR-0008)._
 
 ## Suggested commit
 
-`feat(lab): shared SEO metadata, brand icons and stage noindex, ADR-0009`
+`feat(lab): responsive tiers, error boundary, skip link, stricter tsconfig, hub 500 guard`
