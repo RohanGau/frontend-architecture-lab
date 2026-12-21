@@ -8,5 +8,7 @@ reports
 .wrangler
 # --- repo specific ---
 worker-configuration.d.ts
-apps/lab-hub/src/modules/docs/docs.gen.ts
+apps/lab-hub/src/modules/walkthrough/data.gen.ts
+apps/lab-hub/src/modules/assets/assets.gen.ts
+apps/lab-hub/dist-web/
 apps/lab-hub/src/modules/seo/icons.gen.ts

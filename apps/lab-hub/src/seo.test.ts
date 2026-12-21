@@ -18,7 +18,7 @@ describe('hub head metadata (production)', () => {
   it('has title, description, canonical, theme-color and indexable robots', async () => {
     const { doc } = await head('/lab/');
     expect(doc.title).toBe('Frontend Architecture Lab – Rohan Kumar');
-    expect(meta(doc, 'meta[name=description]')).toBe(SITE.description);
+    expect(meta(doc, 'meta[name=description]')).toMatch(/^Techie walkthrough of every/);
     expect(doc.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(
       'https://rohangautam.dev/lab/'
     );

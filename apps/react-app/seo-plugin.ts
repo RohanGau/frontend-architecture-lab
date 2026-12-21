@@ -15,9 +15,9 @@ import {
 } from '../../shared/site-meta.ts';
 
 export const BASE = '/lab/react-app/';
-const TITLE = pageTitle('Techie walkthrough');
+const TITLE = pageTitle('React app');
 const DESCRIPTION =
-  'Techie walkthrough of the Frontend Architecture Lab apps and topics: each app with its overview, a link to open it, and the curriculum topics it covers.';
+  'Baseline Vite + React 19 Worker: a React 19 single-page app served by a Cloudflare Worker with static assets, the reference for the /lab/<app>/ mount, a strict CSP, shadcn/ui and the Web Vitals budgets.';
 
 export function headFor(env: SiteEnv): string {
   return buildHead({
@@ -29,7 +29,7 @@ export function headFor(env: SiteEnv): string {
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: `${SITE.name}: walkthrough`,
+      name: `${SITE.name}: React app`,
       url: `${originFor(env)}${BASE}`,
       description: DESCRIPTION,
       applicationCategory: 'DeveloperApplication',

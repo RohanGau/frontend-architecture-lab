@@ -85,6 +85,29 @@ for (const dir of existsSync(appsDir) ? readdirSync(appsDir) : []) {
   }
 }
 
+// The hub is not a lab app, but it serves the walkthrough SPA from its ASSETS binding (docs/adr/0010):
+// both environments need the same [assets] block, and the Vite base must be the /lab/ root.
+const hubPath = join(appsDir, HUB);
+if (existsSync(join(hubPath, 'wrangler.toml'))) {
+  const toml = readFileSync(join(hubPath, 'wrangler.toml'), 'utf8');
+  for (const header of ['[assets]', '[env.stage.assets]']) {
+    const block = toml.match(
+      new RegExp(`^\\${header.replace(/\./g, '\\.')}\\n([\\s\\S]*?)(?=^\\[|(?![\\s\\S]))`, 'm')
+    )?.[1];
+    if (block === undefined) errors.push(`apps/${HUB}: wrangler.toml needs ${header}`);
+    else
+      for (const line of [
+        'directory = "./dist-web"',
+        'binding = "ASSETS"',
+        'run_worker_first = true',
+      ])
+        if (!block.includes(line)) errors.push(`apps/${HUB}: ${header} needs ${line}`);
+  }
+  const webVite = join(hubPath, 'web/vite.config.ts');
+  if (!existsSync(webVite) || !/base:\s*['"]\/lab\/['"]/.test(readFileSync(webVite, 'utf8')))
+    errors.push(`apps/${HUB}: web/vite.config.ts needs base: '/lab/'`);
+}
+
 if (errors.length) {
   console.error(`check-labs: ${errors.length} problem(s)\n  ${errors.join('\n  ')}`);
   process.exit(1);

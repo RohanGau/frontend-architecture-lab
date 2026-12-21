@@ -18,8 +18,10 @@ function decode(raw: string): string {
   }
 }
 
+export const appHash = (id: string) => `${PREFIX}${encodeURIComponent(id)}`;
+
 /**
- * Selected app id from the URL hash `#/app/<id>`; falls back to the first id. No router needed.
+ * Selected entry id from the URL hash `#/app/<id>`; falls back to the first id. No router needed.
  * An unknown `#/app/<id>` is replaced with the fallback's hash so the URL matches the page.
  */
 export function useHashApp(ids: ReadonlyArray<string>): string {
@@ -34,5 +36,3 @@ export function useHashApp(ids: ReadonlyArray<string>): string {
 
   return selected;
 }
-
-export const appHash = (id: string) => `${PREFIX}${encodeURIComponent(id)}`;

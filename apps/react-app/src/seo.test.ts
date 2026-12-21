@@ -13,7 +13,7 @@ describe('react-app head metadata (production)', () => {
   const doc = parse('production');
 
   it('has the patterned title, description, canonical, theme-color and robots', () => {
-    expect(doc.title).toBe('Techie walkthrough · Frontend Architecture Lab');
+    expect(doc.title).toBe('React app · Frontend Architecture Lab');
     expect(meta(doc, 'meta[name=description]')?.length).toBeGreaterThan(50);
     expect(doc.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(
       'https://rohangautam.dev/lab/react-app/'

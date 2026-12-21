@@ -3,15 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Worker that owns rohangautam.dev/lab: index of live labs and the /lab 404 (docs/adr/0005)",
+  "description": "Worker that owns rohangautam.dev/lab: the techie walkthrough of every lab app (small React SPA from static assets plus a server-rendered fallback) and the /lab 404 (docs/adr/0005, 0010)",
   "engines": {
     "node": ">=22.19.0"
   },
   "scripts": {
-    "dev": "node scripts/gen-docs.mjs && wrangler dev",
+    "dev": "pnpm build:web && wrangler dev",
     "cf-typegen": "wrangler types --strict-vars=false",
-    "build": "node scripts/gen-docs.mjs && wrangler deploy --dry-run --outdir dist --env=\"\"",
-    "typecheck": "node scripts/gen-docs.mjs && wrangler types --strict-vars=false >/dev/null && tsc --noEmit",
+    "build:web": "node scripts/gen-docs.mjs && vite build --config web/vite.config.ts",
+    "build": "pnpm build:web && wrangler deploy --dry-run --outdir dist --env=\"\"",
+    "typecheck": "node scripts/gen-docs.mjs && wrangler types --strict-vars=false >/dev/null && tsc --noEmit && tsc --noEmit -p web",
     "lint": "eslint . && pnpm lint:deps",
     "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
     "graph:deps": "depcruise src --config .dependency-cruiser.cjs --output-type mermaid",
@@ -20,14 +21,37 @@
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^6.6.4",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "axe-core": "catalog:",
     "dependency-cruiser": "^18.9.1",
     "eslint": "catalog:",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
     "jsdom": "catalog:",
+    "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
+    "vite": "^8.4.2",
     "vitest": "catalog:",
     "vitest-axe": "catalog:",
     "wrangler": "catalog:"
+  },
+  "dependencies": {
+    "@radix-ui/react-separator": "^1.2.4",
+    "@radix-ui/react-slot": "^1.5.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   }
 }

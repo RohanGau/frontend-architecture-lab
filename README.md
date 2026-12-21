@@ -24,8 +24,8 @@ docs/
   curriculum/       # snapshot of the roadmap doc
   topics/           # one learning note per started topic
 apps/               # one pnpm workspace app per topic, added when the topic starts
-  react-app/        # React 19 + Vite SPA on a Cloudflare Worker (see its README)
-  lab-hub/          # Worker owning /lab: index of published labs and the /lab 404 (ADR-0005)
+  react-app/        # Baseline Vite + React 19 Worker: reference practice app (see its README)
+  lab-hub/          # Worker owning /lab: the walkthrough of every app (React SPA from assets) and the /lab 404 (ADR-0005, 0010)
 python/             # non-JS topics (Web Browser Engineering); outside the pnpm workspace
 ```
 

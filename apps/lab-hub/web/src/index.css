@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+@import './styles/theme.css';
+
+/* The server-rendered fallback inside #root (no JS, crawlers). React replaces it on load.
+   Layout and content only, theme tokens only (docs/CONVENTIONS.md, "UI library"). */
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+@layer components {
+  .fallback {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+  .fallback h1 {
+    font-size: 1.875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .fallback h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+  }
+  .fallback a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .fallback ol,
+  .fallback ul {
+    list-style: none;
+    padding: 0;
+  }
+  .fallback p,
+  .fallback li small {
+    color: var(--color-muted-foreground);
+  }
+}

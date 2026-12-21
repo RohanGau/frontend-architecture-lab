@@ -4,7 +4,8 @@
 // 1. check-labs must pass, or nothing deploys.
 // 2. Each lab app runs typecheck, lint, test, build; it deploys only if all pass.
 //    A failing app is skipped and keeps its last deployed version.
-// 3. The hub deploys last, listing only the apps that deployed in this run.
+// 3. The hub (walkthrough SPA built to dist-web, then Worker) deploys last, listing only the apps
+//    that deployed in this run.
 // Uses your local wrangler login; CI never deploys.
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -69,8 +70,12 @@ for (const { dir, path, pkg } of labApps()) {
 
 console.log(`\n=== ${HUB} (${target}) ===`);
 const hubPath = join(root, 'apps', HUB);
+// The hub serves its walkthrough SPA from ./dist-web (ASSETS binding, docs/adr/0010), so the web
+// build must run right before the upload; `test` regenerates the docs it embeds.
 const hubOk =
-  ['typecheck', 'lint', 'test'].every((s) => run('pnpm', ['--filter', HUB, 'run', s])) &&
+  ['typecheck', 'lint', 'test', 'build:web'].every((s) =>
+    run('pnpm', ['--filter', HUB, 'run', s])
+  ) &&
   run(
     'pnpm',
     [

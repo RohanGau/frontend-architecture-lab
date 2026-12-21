@@ -1,17 +1,14 @@
 # react-app
 
-React 19 + Vite + TypeScript single-page app, deployed as a **Cloudflare Worker with static assets** (not Pages) at `rohangautam.dev/lab/react-app/` (stage: `stage.rohangautam.dev/lab/react-app/`). `@cloudflare/vite-plugin` runs the Workers runtime in `vite dev` and emits the deploy config on `vite build`.
+Baseline Vite + React 19 Worker: the smallest app that proves the lab setup end to end. It is a React 19 single-page app built with Vite and served by a Cloudflare Worker with static assets (not Pages) at `rohangautam.dev/lab/react-app/` (stage: `stage.rohangautam.dev/lab/react-app/`), and it is the reference to copy for the next lab.
 
-The mount path is set in three places that must agree ([ADR-0004](../../docs/adr/0004-labs-mount-under-lab-path.md)): `base` in `vite.config.ts`, `assets.base_path` and `routes` in `wrangler.toml`, and the paths in `public/_headers`.
+It practises the `/lab/<app>/` mount ([ADR-0004](../../docs/adr/0004-labs-mount-under-lab-path.md)), a strict CSP with no inline code, shadcn/ui on Tailwind 4 and the Web Vitals budgets ([ADR-0007](../../docs/adr/0007-web-vitals-budgets-gate-every-lab.md)). `@cloudflare/vite-plugin` runs the Workers runtime in `vite dev` and emits the deploy config on `vite build`.
 
-## Walkthrough page
+The mount path is set in three places that must agree: `base` in `vite.config.ts`, `assets.base_path` and `routes` in `wrangler.toml`, and the paths in `public/_headers`. `pnpm check` (`scripts/check-labs.mjs`) enforces it.
 
-The page is a techie walkthrough with the same three regions for every app: titles in the left `nav`, the selected app's overview in `main` (the "Open app" link first), and its topics in the right `aside`. The selection is the URL hash, `#/app/<id>`, so every view is linkable. DOM order is the reading order at every width: phones (< `md`) get one column with the app nav as a sideways-scrolling row, tablets (`md`) a nav column with overview then topics, desktops (`lg`) three columns. An `ErrorBoundary` in `src/components/app/` wraps the app; an unknown `#/app/<id>` falls back to the first app and the URL is rewritten to match.
+## The page
 
-- `src/components/walkthrough/WalkthroughLayout.tsx`: the one layout component (props: `apps`, `topics`, `noteHref`).
-- `src/lib/walkthrough-data.ts`: the `apps` list (hand-written) and `topics`, parsed from `docs/TRACKER.md` by `src/lib/walkthrough.ts` through a Vite `?raw` import ([ADR-0008](../../docs/adr/0008-walkthrough-layout-lives-in-react-app.md)).
-- **Add an app:** append a `WalkApp` entry to `apps` (omit `url` and set `noUrlReason` for one that is not deployed). **Add a topic:** add a row to a table in `docs/TRACKER.md`; a "Lives in" cell that starts with `rohan-fullstack-lab` maps to that entry, any other to `frontend-architecture-lab`. To map a topic to a different app, extend `appIdFor` in `src/lib/walkthrough.ts`.
-- `App.test.tsx` checks landmarks, selection, the Open app link, axe, and that the parsed topics match the TRACKER rows.
+One small, accessible page (`src/App.tsx`): a skip link, a single `h1`, a shadcn `Card` per thing the app practises, and links back to the `/lab/` hub. The techie walkthrough of every app (titles, overview, topics) is **not** here: it is the `/lab/` root page, served by [`apps/lab-hub`](../lab-hub/README.md) ([ADR-0010](../../docs/adr/0010-walkthrough-lives-in-the-lab-hub.md)). The overview the hub shows for this app is the first two paragraphs of this README, and the topic comes from the `lab` manifest in `package.json`, so keep both accurate. An `ErrorBoundary` in `src/components/app/` wraps the app.
 
 ## SEO and branding
 

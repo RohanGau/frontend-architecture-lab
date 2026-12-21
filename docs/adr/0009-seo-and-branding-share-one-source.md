@@ -4,6 +4,8 @@ status: accepted
 
 # SEO and branding share one source and match production
 
+> The hub's CSP and page changed in [ADR-0010](0010-walkthrough-lives-in-the-lab-hub.md) (no inline style hash; `script-src 'self'`). The head, icon, sitemap and noindex decisions below are unchanged.
+
 Drivers: the owner wants the lab apps to carry the same favicon, social cards and SEO as `rohangautam.dev` (2026-12-20); stage must never be indexed; both apps keep a strict CSP (hub `default-src 'none'`, react-app `script-src 'self'`); no new runtime dependency.
 
 ## Decision
@@ -31,7 +33,7 @@ Drivers: the owner wants the lab apps to carry the same favicon, social cards an
 
 1. In `apps/web/public/robots.txt` add `Sitemap: https://rohangautam.dev/lab/sitemap.xml` (the root file is the only robots.txt crawlers read).
 2. If `apps/web/src/app/sitemap.ts` becomes a sitemap index, list `/lab/sitemap.xml` there; stage keeps its own noindex.
-3. Re-export `favicon.svg`, `icon-512.png`, `icon-192.png` and `favicon.ico` from the original artwork; they are truncated in git. Then replace the files in `shared/brand/` here and run `pnpm gen` in `apps/lab-hub` and copy to `apps/react-app/public`.
+3. Re-export `favicon.svg`, `icon-512.png`, `icon-192.png` and `favicon.ico` from the original artwork; they are truncated in git. Then replace the files in `shared/brand/` here and run `pnpm gen` in `apps/lab-hub` and copy to `apps/react-app/public`, `js-fundamentals/playground/public` and `data-structure-and-algorithm/playground/public` (`pnpm consistency` fails until all match).
 4. Check that stage sends noindex (production `_headers` has no `X-Robots-Tag`; this lab does).
 
 ## Consequences

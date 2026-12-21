@@ -1,6 +1,8 @@
 # Owns rohangautam.dev/lab and every /lab/... path that no lab app claims (docs/adr/0005).
 # Lab apps declare /lab/<app> and /lab/<app>/*, which are more specific, so Cloudflare sends
-# their traffic to them, never here. No assets: the Worker renders two small HTML pages.
+# their traffic to them, never here. The Worker renders the HTML, robots, sitemap and icons itself and
+# serves the built walkthrough SPA (web/, vite build) from the ASSETS binding under /lab/assets/
+# (docs/adr/0010). run_worker_first keeps the Worker in charge of routing and headers.
 name = "lab-hub"
 main = "src/worker.ts"
 compatibility_date = "2026-02-07"
@@ -10,6 +12,11 @@ routes = [
   { pattern = "rohangautam.dev/lab", zone_name = "rohangautam.dev" },
   { pattern = "rohangautam.dev/lab/*", zone_name = "rohangautam.dev" },
 ]
+
+[assets]
+directory = "./dist-web"
+binding = "ASSETS"
+run_worker_first = true
 
 # Overwritten by `pnpm lab:deploy` with the apps that passed their checks and deployed.
 [vars]
@@ -22,6 +29,12 @@ routes = [
   { pattern = "stage.rohangautam.dev/lab", zone_name = "rohangautam.dev" },
   { pattern = "stage.rohangautam.dev/lab/*", zone_name = "rohangautam.dev" },
 ]
+
+# `assets` is not inherited by an environment, so it is repeated.
+[env.stage.assets]
+directory = "./dist-web"
+binding = "ASSETS"
+run_worker_first = true
 
 [env.stage.vars]
 LAB_APPS = "[]"

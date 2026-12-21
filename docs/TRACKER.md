@@ -47,11 +47,12 @@ Status: `todo` · `in progress` · `done`. A `done` row must link a note, ADR or
 - `docs/adr/0002` (here) — agent context lives in the repo (AGENTS.md, `docs/agents/`, `.agents/skills/`).
 - `docs/adr/0003` (here) — husky hooks (pre-commit, commit-msg, pre-push) and CI on GitHub Actions and GitLab.
 - `docs/adr/0004` (here) — labs mount at `rohangautam.dev/lab/<app>/` via per-app zone routes; same-origin risk accepted. Amends `rohan-fullstack-lab/docs/adr/0002`.
-- `docs/adr/0005` (here) — `apps/lab-hub` owns `/lab`; apps opt in with a `lab` manifest; `pnpm lab:deploy` publishes only apps whose checks pass.
+- `docs/adr/0005` (here) — `apps/lab-hub` owns `/lab`; apps opt in with a `lab` manifest; `pnpm lab:deploy` publishes only apps whose checks pass. Hub shape amended by 0010.
 - `docs/adr/0006` (here) — CI deploys by branch (`develop` → stage, `main` → production) through GitHub Environments; `main` protected.
 - `docs/adr/0007` (here) — blocking Lighthouse CI budgets (LCP, CLS, TBT, performance, accessibility) gate every lab via `pnpm vitals`.
-- `docs/adr/0008` (here) — the techie walkthrough layout (title left, overview middle, topics right) lives in `apps/react-app` and parses this file at build time.
+- `docs/adr/0008` (here) — superseded by 0010: the walkthrough layout was put in `apps/react-app`, the wrong place.
 - `docs/adr/0009` (here) — SEO and branding: one shared head source (`shared/site-meta.ts`), production brand parity, stage `noindex`, hub-served icons, sitemap and robots.
+- `docs/adr/0010` (here) — the `/lab/` root is the techie walkthrough of every practice app (titles left, overview with Open app middle, topics right), a React SPA served from the hub Worker's assets with a server-rendered fallback; amends 0005, supersedes 0008; `react-app` is a plain practice app again.
 
 ## Decisions (shared index)
 
@@ -72,5 +73,5 @@ Same owner, same domain, separate repos; none is scaffolded here (ADR-0001).
 
 ## Apps not yet tied to a topic
 
-- `apps/react-app` — React 19 + Vite SPA, reference app for the `/lab/<app>/` mount (ADR-0004) and the techie walkthrough of every app and topic (ADR-0008). Live: [rohangautam.dev/lab/react-app/](https://rohangautam.dev/lab/react-app/), stage: [stage.rohangautam.dev/lab/react-app/](https://stage.rohangautam.dev/lab/react-app/).
-- `apps/lab-hub` — Worker serving the `/lab/` landing page (live labs, curriculum from this file, ADRs) and the `/lab` 404 (ADR-0005). Live: [rohangautam.dev/lab/](https://rohangautam.dev/lab/).
+- `apps/react-app` — "Baseline Vite + React 19 Worker": the reference practice app for the `/lab/<app>/` mount (ADR-0004), strict CSP, shadcn/ui and the Web Vitals budgets. Live: [rohangautam.dev/lab/react-app/](https://rohangautam.dev/lab/react-app/), stage: [stage.rohangautam.dev/lab/react-app/](https://stage.rohangautam.dev/lab/react-app/).
+- `apps/lab-hub` — Worker serving the `/lab/` root: the techie walkthrough of every practice app above and the `/lab` 404 (ADR-0005, 0010). It reads this file at build time: a "Lives in" cell that starts with `apps/<name>` puts the topic under that app (planned until the folder exists); `rohan-fullstack-lab` rows and `docs/`-only rows get their own entries. Live: [rohangautam.dev/lab/](https://rohangautam.dev/lab/).
