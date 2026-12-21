@@ -2,52 +2,38 @@
 
 Rolling state of the work. **Overwrite** the sections below at the end of every session (skill: `save-context`); git history keeps the old versions. Keep it under 60 lines.
 
-_Last updated: 2026-12-20, foundation pass on react-app and lab-hub (responsive tiers, error handling, stricter tsconfig)._
+_Last updated: 2026-12-21, `/lab/` rebuilt as a Next.js docs site in `site/` (ADR-0010), committed on `feat/lab-docs-site`, PR open to `develop`._
 
 ## Now
 
-- Foundation pass (uncommitted, `pnpm verify` and `pnpm vitals` green, react-app LCP about 760 ms, all 1.00):
-  - react-app layout has three tiers: phone (< `md`) one column with the app nav as one sideways-scrolling row (current app scrolled into view); tablet (`md`) nav column plus overview then topics; desktop (`lg`) three columns. Checked headless at 390, 768, 1024, 1440 px: no horizontal overflow, content starts at 136 px on phone (was 252).
-  - Errors: `ErrorBoundary` (alert, Try again, Lab index link) wraps `<App/>`; `main.tsx` throws a clear message if `#root` is missing and logs uncaught errors; empty `apps` shows a page, not `null`; unknown or malformed `#/app/<id>` is rewritten to the shown app; `<noscript>` text; skip link (moves focus, keeps the hash). lab-hub `handle` catches anything and answers a plain `500` (`no-store`) instead of Cloudflare's 1101 page.
-  - Config: root tsconfig adds `noImplicitOverride`, `noImplicitReturns`, `verbatimModuleSyntax`, `forceConsistentCasingInFileNames`; `@` alias uses `fileURLToPath`; Vitest `restoreMocks`; eslint gives Node globals only to config and test files.
-- SEO and branding (ADR-0009, committed `2295f9d`): `shared/site-meta.ts` is the one source for head tags (title pattern, canonical per env, OG/Twitter with the production image, theme-color `#0ea5e9`, robots, JSON-LD); `shared/brand/` holds the icons. react-app injects them via `seo-plugin.ts`; the hub serves `/lab/favicon.*`, `icon-*.png`, `apple-touch-icon.png`, `robots.txt`, `sitemap.xml` itself. Stage is `noindex` by meta plus `X-Robots-Tag`. Production's own `favicon.svg`/`icon-512`/`icon-192` are truncated or empty in git (details in ADR-0009), so only the intact 16/32/48 px icons are used and the larger ones are upscaled. Owner to-do in `rohan-fullstack-lab`: list `/lab/sitemap.xml` in root `robots.txt`, re-export the broken icons.
-- Walkthrough: `apps/react-app` is now the techie walkthrough (title nav left, overview + Open app middle, topics right; hash `#/app/<id>`). Apps in `src/lib/walkthrough-data.ts`, topics parsed from `docs/TRACKER.md` via `?raw`; no new shadcn files, so `pnpm consistency` is unchanged. Not yet seen on a real phone; headless Chrome shots only. Add an app: see react-app README.
-- WS7: added `pnpm consistency` (`scripts/check-consistency.mjs`): diffs the shared files of the three repos, exits 1 on drift, not in `verify`/CI. TRACKER has a shared Decisions index; AGENTS.md follows the shared skeleton (Quality gates split out of Commands); `check-agents.mjs` is identical everywhere, LAB-only checks in `check-agents.local.mjs`.
-- WS1 alignment: Prettier ^3.10.3, Wrangler ^4.173.1 (catalog), Vite ^8.4.2, lhci pinned 0.17.0; `vitals` is now its own CI job and `deploy` needs [verify, vitals] with timeouts 10/15/10; shared ignore bases; [docs/CONVENTIONS.md](../CONVENTIONS.md). `pre-push` stays affected-only (ADR-0003), listed as an exception. `.gitlab-ci.yml` now has the same split: `vitals` is its own job beside `verify`.
-- Live: `rohangautam.dev/lab/` (hub) and `/lab/react-app/`, plus stage. CI deploys by branch (ADR-0006). The landing page redesign is committed (`0c24c76`).
-- New, uncommitted: `pnpm vitals` (Lighthouse CI, `lighthouserc.cjs`). Serves the hub and every app with a `lab` manifest from their builds via `wrangler dev` (`scripts/vitals-serve.mjs`, `scripts/vitals-targets.cjs`), mobile, median of 3.
-- Blocking: LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms, performance ≥ 0.9, accessibility ≥ 0.95. Runs as its own `vitals` job on GitHub and GitLab (Chromium installed on GitLab); reports in ignored `reports/vitals/`.
-- Result: hub LCP 644 ms, a11y 1.00, SEO 0.91; react-app LCP 763 ms, all categories 1.00. Before/after table in ADR-0007.
-- react-app: inline favicon (fixes a `/favicon.ico` 404 console error) and CSP now allows the Cloudflare beacon, so field LCP/INP/CLS get reported.
-- Sibling repo `data-structure-and-algorithm` is live at `/dsa/`.
-
-- Gap pass (2026-12-20): `pnpm verify` green. Added ADR-0007 to TRACKER; `check-agents` now fails if an ADR is missing from TRACKER. Drafted [ARD.md](../ARD.md) (drivers, ASRs, sliders) and [RISKSTORMING.md](../RISKSTORMING.md) (10 pre-filled risks); both rows now `in progress`. architecture.mmd gained `/dsa/` and the CI deployer. Tests: lab-hub +4 (headers, HEAD, landmarks, parseAdr), react-app +2 (landmark, keyboard).
-- WS6: topic notes in `docs/topics/` for the four `in progress` rows (evidence recorded, user steps left blank); `scripts/smoke.mjs` + `pnpm smoke` + CI step after `lab:deploy` (URLs from lab manifests; GitLab does not deploy, so not mirrored); axe tests in react-app and lab-hub (`vitest-axe`, `axe-core`, `jsdom` in the catalog; color-contrast left to Lighthouse); dependency-cruiser in `apps/lab-hub` (`lint:deps` inside `lint`); `check-agents` fails a `done` TRACKER row without an existing link; AGENTS says "one of four"; TRACKER lists sibling repos; hub links `/js/`.
-- Shared shadcn/ui library (docs/CONVENTIONS.md, "UI library"): UI files are copied in and kept byte-identical; `pnpm consistency` in frontend-architecture-lab checks them. Add a component in one repo, then copy it to the other two.
+- Branch `feat/lab-docs-site` (from develop `9682f45`), committed and pushed, PR open to `develop`. `pnpm verify`, `pnpm vitals` and `lab-deploy --stage --dry-run` are green.
+- `site/` (package `lab-site`, Next 16 static export, `basePath: '/lab'`) replaces `apps/lab-hub`. Layout: topic tree left (Start, Core modules, Special topics, Architecture docs, Decisions, Labs), content middle, "On this page" right. 46 static pages are built from `docs/` at build time: the roadmap section plus the note for each of the 25 topics, 6 docs and the ADRs. Modules: `content`, `docs-ui`, `seo` (dependency-cruiser: 49 modules, no violations).
+- Serving: an assets-only Worker keeps the name `lab-hub` and its routes `/lab`, `/lab/*`. `scripts/export.mjs` writes `dist/lab/`, a per-page CSP meta with sha256 hashes for Next's inline scripts, and `_headers`. Chrome via CDP at 1440, 1100 and 390 px showed no CSP violations or console errors.
+- Evidence (Lighthouse mobile, local `wrangler dev`, median of 3): `/lab/` LCP ~765 ms, TBT ~14 ms; topic page LCP ~914 ms; all categories 1.00. About 150 KiB of JS per first load. The old JS-free hub had LCP 644 ms. The table is in ADR-0010.
+- Root tooling switched to `site/`: `lab-apps` (`SITE`, reserved lab names `docs` and `404`), `check-labs`, `lab-deploy` (builds the site last with `LAB_APPS`), `vitals-*`, `smoke` (+`/lab/docs/tracker/`), `run-affected`, `lint-staged`, CI step names. Shared dev tools moved to the `catalog:` (react-app and site use the same versions).
+- Docs: ADR-0010 is new. Notes added to 0004, 0005, 0008 (superseded) and 0009. Also updated: TRACKER, README, AGENTS, PREFERENCES, GLOSSARY, architecture.mmd, RISKSTORMING, the react-app README, the start-topic skill (slugs live in `site/src/modules/content/topics.ts`) and the logs of the c4 and riskstorming notes. The rendering ADR planned in ARD is renumbered 0008 → 0011.
 
 ## Next
 
-1. After the user pushes `develop`: check the GitHub `verify` run passes the "Web Vitals budgets" step (about 1 min); check the GitLab pipeline if mirrored. Then curl `https://stage.rohangautam.dev/lab/react-app/` and confirm the CSP includes `cloudflareinsights`.
-2. PR `develop` → `main`.
-3. **You:** confirm the ARD slider order, run the riskstorming session on RISKSTORMING.md, then do the decision matrix and ADR-0008 (rendering). Details in each topic note under "Waiting on the user".
-4. Gaps left: production-repo tracker rows (core 1-7) all `todo` with no branches; dependency-cruiser only covers lab-hub (react-app has no `src/modules/`); first CI run of the smoke step is untested on GitHub (the script was run locally against prod).
-5. Run `start-topic` for **Pragmatic software architecture**; then **C4** L3 for `apps/web`; then **How deep is your DOM?** with `perf-audit`.
+1. **You:** review locally with `pnpm --filter lab-site dev` (http://localhost:5180/lab/) or on the PR, then merge it into `develop`. Merging deploys stage (ADR-0006).
+2. After the stage deploy: CI smoke covers `/lab/`, `/lab/docs/tracker/` and every lab. Also open `stage.rohangautam.dev/lab/` on a real phone.
+3. Remove the walkthrough from `apps/react-app` (ADR-0008 is superseded). The react-app README says so; its tests and code still ship.
+4. Dependabot PR #12 (TypeScript 7) breaks dependency-cruiser in `site/` (TS parser). Hold it until depcruise supports TS 7.
+5. Then follow the plan as before: **You:** ARD sliders and the riskstorming session. Agent: `start-topic` for Pragmatic software architecture, C4 L3 for `site/` and `apps/web`, then DOM depth with `perf-audit`.
 
-## Waiting on the user (production side, not for agents)
+## Waiting on the user
 
-- Commit and push this change (suggested message below).
-- `rohan-fullstack-lab`: merge PR #69.
-- Amend the labs row in `rohan-fullstack-lab/docs/adr/0002` to point at ADR-0004 to 0007 and add `/dsa/*`.
-- After a week of traffic: read field Web Vitals in Cloudflare Web Analytics for `/lab/*`.
+- Merge the `feat/lab-docs-site` PR into `develop` once CI is green. PR #15 (walkthrough SPA in lab-hub) was closed as superseded on 2026-12-21.
+- `rohan-fullstack-lab`: list `/lab/sitemap.xml` in root `robots.txt`; re-export the broken large icons (ADR-0009).
 
 ## Assumptions made
 
-- SEO: no web manifest or 512 px icon (production has none and its source is broken); react-app gets no robots.txt/sitemap (only the root one is read); the OG image is production's r2.dev URL as is.
-- Budgets are blocking, not warn-only like production; TBT stands in for INP in the lab run.
-- `pnpm vitals` is not in git hooks (needs Chrome, about 50 s); CI is the gate.
-- Each server gets inspector port = HTTP port + 1000 so `wrangler dev` instances do not collide on 9229.
-- Hub SEO 0.91 is accepted: `/robots.txt` is owned by the domain root, not the hub.
+- The site is not a lab: it has no `lab` manifest, lives outside `apps/`, and `docs`/`404` are reserved lab folder names.
+- Roadmap modules 2-8 have only the overview-table row, so their pages show that row plus the note, if one exists.
+- The site build fails if a TRACKER row has no slug in `topics.ts`, so a new row cannot silently drop out of the nav.
+- About 150 KiB of JS is accepted for client navigation and the scrollspy; budgets still pass with wide margins (ADR-0010 says what would change this).
+- `site/dist` now holds a stage build (from the dry run); `pnpm build` rebuilds production.
 
 ## Suggested commit
 
-`feat(lab): responsive tiers, error boundary, skip link, stricter tsconfig, hub 500 guard`
+`feat(site): Next.js docs site at /lab/ replaces lab-hub (ADR-0010)`

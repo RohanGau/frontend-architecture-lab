@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: accepted, amended by 0010
 ---
 
 # SEO and branding share one source and match production
+
+> Amended by [ADR-0010](0010-lab-docs-site-is-a-next-static-export.md): the hub Worker is replaced by the Next.js site in `site/`. It builds the same tags with the Next Metadata API from `shared/site-meta.ts`, copies `shared/brand/` icons into its export, and generates `robots.txt` and `sitemap.xml` (every docs page plus each live lab).
 
 Drivers: the owner wants the lab apps to carry the same favicon, social cards and SEO as `rohangautam.dev` (2026-12-20); stage must never be indexed; both apps keep a strict CSP (hub `default-src 'none'`, react-app `script-src 'self'`); no new runtime dependency.
 

@@ -23,9 +23,9 @@ docs/
   agents/           # agent memory: HANDOFF (where we are), PREFERENCES (standing answers), GLOSSARY
   curriculum/       # snapshot of the roadmap doc
   topics/           # one learning note per started topic
-apps/               # one pnpm workspace app per topic, added when the topic starts
+site/               # Next.js docs site at /lab/, built from docs/ (static export, ADR-0010)
+apps/               # one pnpm workspace app per topic, added when the topic starts; each runs on its own at /lab/<app>/
   react-app/        # React 19 + Vite SPA on a Cloudflare Worker (see its README)
-  lab-hub/          # Worker owning /lab: index of published labs and the /lab 404 (ADR-0005)
 python/             # non-JS topics (Web Browser Engineering); outside the pnpm workspace
 ```
 

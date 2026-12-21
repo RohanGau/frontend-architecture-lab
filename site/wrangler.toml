@@ -1,0 +1,28 @@
+# The /lab/ docs site (docs/adr/0010): an assets-only Worker, no script. `pnpm build` writes
+# dist/lab/** (the static export) and dist/_headers. Asset paths equal URL paths, so no base_path.
+# Owns rohangautam.dev/lab and every /lab/... path that no lab app claims; lab apps declare
+# /lab/<app> and /lab/<app>/*, which are more specific, so Cloudflare routes those to them.
+# Keeps the Worker name "lab-hub" so the existing routes move with it on the first deploy.
+name = "lab-hub"
+compatibility_date = "2026-02-07"
+workers_dev = false
+# Two exact patterns, not `/lab*`, so `/labs` or `/laboratory` stay with apps/web.
+routes = [
+  { pattern = "rohangautam.dev/lab", zone_name = "rohangautam.dev" },
+  { pattern = "rohangautam.dev/lab/*", zone_name = "rohangautam.dev" },
+]
+
+[assets]
+directory = "./dist"
+# /lab -> /lab/ and /lab/docs/x -> /lab/docs/x/; unknown paths get dist/lab/404.html with a 404.
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+# Stage: `pnpm build:stage` (CLOUDFLARE_ENV=stage), then `wrangler deploy --env stage`.
+[env.stage]
+name = "lab-hub-stage"
+workers_dev = false
+routes = [
+  { pattern = "stage.rohangautam.dev/lab", zone_name = "rohangautam.dev" },
+  { pattern = "stage.rohangautam.dev/lab/*", zone_name = "rohangautam.dev" },
+]

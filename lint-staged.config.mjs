@@ -5,6 +5,6 @@ export default {
   '{AGENTS.md,CLAUDE.md,README.md,docs/**,.agents/**,scripts/**}': () =>
     'node scripts/check-agents.mjs',
   // Lab mount consistency (ADR-0005) when an app's mount-related files change.
-  'apps/*/{package.json,wrangler.toml,vite.config.*,public/_headers}': () =>
-    'node scripts/check-labs.mjs',
+  '{apps/*/{package.json,wrangler.toml,vite.config.*,public/_headers},site/{package.json,wrangler.toml,next.config.ts}}':
+    () => 'node scripts/check-labs.mjs',
 };

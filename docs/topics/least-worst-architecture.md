@@ -2,7 +2,7 @@
 
 - **Slug:** `least-worst-architecture`
 - **Curriculum:** `docs/curriculum/roadmap.txt`, section "Special Topic: The Least Worst Architecture — Frontend Architecture Decision-Making"
-- **Work lives in:** `docs/` here: [ARD.md](../ARD.md); the ADR will be `docs/adr/0008-rendering-architecture.md` (this repo's numbering, not `002-`, see [PREFERENCES](../agents/PREFERENCES.md))
+- **Work lives in:** `docs/` here: [ARD.md](../ARD.md); the ADR will be `docs/adr/0011-rendering-architecture.md` (this repo's numbering, not `002-`, see [PREFERENCES](../agents/PREFERENCES.md))
 - **Status:** in progress
 
 ## Goal
@@ -27,13 +27,13 @@ Candidates: traditional SPA, islands (Astro), client-side micro frontends, score
 
 ### 4. Record the choice in an ADR (You decide, Agent writes)
 
-**Result:** Not started. Target file `docs/adr/0008-rendering-architecture.md`, written with the `write-adr` skill after step 3. Evidence available for the ADR: react-app (SPA) measured LCP 763 ms, all Lighthouse categories 1.00; hub (server-rendered HTML, no JS) LCP 644 ms, a11y 1.00 ([ADR-0007](../adr/0007-web-vitals-budgets-gate-every-lab.md)).
+**Result:** Not started. Target file `docs/adr/0011-rendering-architecture.md`, written with the `write-adr` skill after step 3. Evidence available for the ADR: react-app (SPA) measured LCP 763 ms, all Lighthouse categories 1.00; hub (server-rendered HTML, no JS) LCP 644 ms, a11y 1.00 ([ADR-0007](../adr/0007-web-vitals-budgets-gate-every-lab.md)).
 
 ## Waiting on the user
 
 - Confirm the slider order in [ARD.md](../ARD.md).
 - Fill the decision matrix.
-- Decide, then have the agent write ADR-0008.
+- Decide, then have the agent write ADR-0011.
 
 ## Takeaways
 
