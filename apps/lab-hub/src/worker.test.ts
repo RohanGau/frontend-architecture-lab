@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseAdr, parseTracker } from './modules/docs/index.ts';
 import { inline } from './modules/page/index.ts';
 import { handle } from './worker.ts';
@@ -51,6 +51,20 @@ describe('lab-hub', () => {
     const res = await get('/lab/', '{not json');
     expect(res.status).toBe(200);
     expect(await res.text()).toContain('No lab is live yet.');
+  });
+
+  it('turns an unexpected exception into its own 500, not a Cloudflare error page', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const env = {
+      get LAB_APPS(): string {
+        throw new Error('binding exploded');
+      },
+    };
+    const res = await handle(new Request('https://rohangautam.dev/lab/'), env);
+    expect(res.status).toBe(500);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it('answers unclaimed /lab paths with its own 404', async () => {

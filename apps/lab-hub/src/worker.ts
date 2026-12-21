@@ -38,7 +38,25 @@ async function headers(stage: boolean): Promise<Record<string, string>> {
   };
 }
 
+/** Never lets an exception reach Cloudflare's generic 1101 page; logs it for `wrangler tail`. */
 export async function handle(request: Request, env_: HubEnv): Promise<Response> {
+  try {
+    return await route(request, env_);
+  } catch (error) {
+    console.error('[lab-hub] unhandled error', request.method, request.url, error);
+    return new Response(request.method === 'HEAD' ? null : 'The lab index failed to render.\n', {
+      status: 500,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Robots-Tag': 'noindex',
+      },
+    });
+  }
+}
+
+async function route(request: Request, env_: HubEnv): Promise<Response> {
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });

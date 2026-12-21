@@ -11,11 +11,16 @@ export default tseslint.config(
   jsxA11y.flatConfigs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
-    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
       '@typescript-eslint/consistent-type-imports': 'error',
     },
+  },
+  {
+    // Build-time code runs in Node; the browser bundle must not see Node globals.
+    files: ['*.{js,ts}', 'src/**/*.test.{ts,tsx}'],
+    languageOptions: { globals: globals.node },
   }
 );

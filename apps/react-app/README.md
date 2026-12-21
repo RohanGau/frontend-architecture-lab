@@ -6,7 +6,7 @@ The mount path is set in three places that must agree ([ADR-0004](../../docs/adr
 
 ## Walkthrough page
 
-The page is a techie walkthrough with the same three regions for every app: titles in the left `nav`, the selected app's overview in `main` (the "Open app" link first), and its topics in the right `aside`. The selection is the URL hash, `#/app/<id>`, so every view is linkable. Below `lg` the regions stack in the same order.
+The page is a techie walkthrough with the same three regions for every app: titles in the left `nav`, the selected app's overview in `main` (the "Open app" link first), and its topics in the right `aside`. The selection is the URL hash, `#/app/<id>`, so every view is linkable. DOM order is the reading order at every width: phones (< `md`) get one column with the app nav as a sideways-scrolling row, tablets (`md`) a nav column with overview then topics, desktops (`lg`) three columns. An `ErrorBoundary` in `src/components/app/` wraps the app; an unknown `#/app/<id>` falls back to the first app and the URL is rewritten to match.
 
 - `src/components/walkthrough/WalkthroughLayout.tsx`: the one layout component (props: `apps`, `topics`, `noteHref`).
 - `src/lib/walkthrough-data.ts`: the `apps` list (hand-written) and `topics`, parsed from `docs/TRACKER.md` by `src/lib/walkthrough.ts` through a Vite `?raw` import ([ADR-0008](../../docs/adr/0008-walkthrough-layout-lives-in-react-app.md)).
