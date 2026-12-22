@@ -75,7 +75,7 @@ The JS and DSA playgrounds share one shell ([data-structure-and-algorithm ADR-00
 
 ## Consistency check
 
-`pnpm consistency` in `frontend-architecture-lab` (`scripts/check-consistency.mjs`) diffs the shared files across the three repos (`.nvmrc`, `.prettierrc`, hooks, ignore-file base blocks, CI job layout, tool versions, the shared UI files, the playground shell (JS and DSA only), `check-agents.mjs`, `AGENTS.md` skeleton, this file) and exits 1 on drift. It needs the repos side by side, so it is not part of `verify` or CI. Run it after changing anything listed here. Its `EXCEPTIONS` table mirrors the exceptions below.
+`pnpm consistency` in `frontend-architecture-lab` (`scripts/check-consistency.mjs`) diffs the shared files across the three repos (`.nvmrc`, `.prettierrc`, hooks, ignore-file base blocks, CI job layout, tool versions, the shared UI files, the playground shell (JS and DSA only), the brand icons (`shared/brand/` in LAB, `playground/public/` in JS and DSA, compared as bytes), `check-agents.mjs`, `AGENTS.md` skeleton, this file) and exits 1 on drift. It needs the repos side by side, so it is not part of `verify` or CI. Run it after changing anything listed here. Its `EXCEPTIONS` table mirrors the exceptions below.
 
 ## Teaching minimum per item
 
