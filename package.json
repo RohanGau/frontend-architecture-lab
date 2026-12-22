@@ -23,7 +23,7 @@
     "consistency": "node scripts/check-consistency.mjs"
   },
   "devDependencies": {
-    "@lhci/cli": "0.18.0",
+    "@lhci/cli": "0.17.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3"
