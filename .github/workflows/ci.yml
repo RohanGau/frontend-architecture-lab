@@ -64,6 +64,46 @@ jobs:
           path: reports/vitals
           if-no-files-found: ignore
 
+  # Cross-repo drift check (frontend-architecture-lab/scripts/check-consistency.mjs, CONVENTIONS.md).
+  # Siblings at develop, this repo at the commit under test, side by side in work/. Zero dependencies,
+  # so no install. Not in deploy `needs` and not a required check: a shared change lands one repo at a
+  # time, so a red run means "port this change to the siblings", not "this PR is broken".
+  consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: github.event.repository.name != 'js-fundamentals'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RohanGau/js-fundamentals
+          ref: develop
+          path: work/js-fundamentals
+          persist-credentials: false
+      - if: github.event.repository.name != 'data-structure-and-algorithm'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RohanGau/data-structure-and-algorithm
+          ref: develop
+          path: work/data-structure-and-algorithm
+          persist-credentials: false
+      - if: github.event.repository.name != 'frontend-architecture-lab'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RohanGau/frontend-architecture-lab
+          ref: develop
+          path: work/frontend-architecture-lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: work/${{ github.event.repository.name }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: work/${{ github.event.repository.name }}/.nvmrc
+      - run: node work/frontend-architecture-lab/scripts/check-consistency.mjs
+        env:
+          WORK_DIR: work
+
   # ADR-0006: develop deploys stage, main deploys production, only after `verify` and `vitals` pass.
   # Secrets live in the GitHub Environment, which only the matching branch can use.
   deploy:

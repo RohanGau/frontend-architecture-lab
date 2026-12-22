@@ -45,3 +45,17 @@ vitals:
   artifacts:
     when: on_failure
     paths: [reports/vitals]
+
+# Mirror of the GitHub `consistency` job: siblings cloned at develop from GitHub (public repos), this
+# repo at the commit under test. Zero dependencies, so no install. Non-blocking, like on GitHub.
+consistency:
+  stage: check
+  allow_failure: true
+  cache: []
+  before_script: []
+  script:
+    - mkdir -p /tmp/work
+    - git clone -q --depth 1 --branch develop https://github.com/RohanGau/js-fundamentals.git /tmp/work/js-fundamentals
+    - git clone -q --depth 1 --branch develop https://github.com/RohanGau/data-structure-and-algorithm.git /tmp/work/data-structure-and-algorithm
+    - ln -s "$CI_PROJECT_DIR" /tmp/work/frontend-architecture-lab
+    - WORK_DIR=/tmp/work node scripts/check-consistency.mjs

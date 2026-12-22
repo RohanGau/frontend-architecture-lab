@@ -99,7 +99,10 @@ function* markdownFiles(dir) {
 }
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
 for (const file of markdownFiles(root)) {
-  const text = readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '');
+  // Code blocks and inline code hold examples, not links.
+  const text = readFileSync(file, 'utf8')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/`[^`\n]*`/g, '');
   for (const [, href] of text.matchAll(LINK)) {
     if (/^(https?:|mailto:|#)/.test(href) || href.includes('<')) continue;
     const target = resolve(dirname(file), decodeURI(href.split('#')[0]));

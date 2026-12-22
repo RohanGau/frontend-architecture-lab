@@ -3,7 +3,8 @@
 // frontend-architecture-lab (this repo; the only one that sees the other two, so it hosts the check).
 // Diffs the shared files and conventions listed in docs/CONVENTIONS.md and exits 1 on drift.
 // Needs the three repos side by side (default: this repo's parent folder, or $WORK_DIR). Not part of
-// `pnpm verify` or CI, because CI checks out one repo. Run: `pnpm consistency`.
+// `pnpm verify`. CI runs it in the `consistency` job of all three ci.yml files (siblings at develop,
+// non-blocking). Run locally: `pnpm consistency`.
 // Justified differences are listed in EXCEPTIONS below and in each repo's CONVENTIONS "Exceptions".
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -215,13 +216,14 @@ function ciJobs(r) {
 const ci = Object.fromEntries(REPOS.map((r) => [r, ciJobs(r)]));
 same('ci header', (r) => ci[r]?.header ?? null);
 same('ci job names', (r) => (ci[r] ? Object.keys(ci[r].jobs).join(',') : null));
-for (const job of ['verify', 'vitals', 'deploy']) {
+for (const job of ['verify', 'vitals', 'consistency', 'deploy']) {
   same(`ci job ${job} timeout`, (r) => ci[r]?.jobs[job]?.timeout ?? null);
   same(`ci job ${job} needs`, (r) => (ci[r]?.jobs[job] ? ci[r].jobs[job].needs : null));
 }
 same('ci job verify steps', (r) => ci[r]?.jobs.verify?.steps ?? null);
 same('ci job vitals steps', (r) => ci[r]?.jobs.vitals?.steps ?? null);
 same('ci job deploy steps', (r) => ci[r]?.jobs.deploy?.steps ?? null);
+same('ci job consistency steps', (r) => ci[r]?.jobs.consistency?.steps ?? null);
 
 // 5. package.json: scripts, engines, packageManager, tool versions.
 same('engines', (r) => JSON.stringify(pkg(r).engines));

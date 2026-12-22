@@ -6,6 +6,7 @@ _Last updated: 2026-12-22, PR #16 (docs site) merged to `develop`; Dependabot #1
 
 ## Now
 
+- Guardrails phase 1 (2026-12-22, branch `chore/agent-guardrails-p1`, uncommitted): `check-consistency.mjs` now runs in CI: identical non-blocking `consistency` job in all three `ci.yml` (siblings at `develop`) and in `.gitlab-ci.yml`; it also compares that job's steps. Shared `check-agents.mjs` ignores links inside inline code. Until the three branches merge, the job reports the drift between them.
 - `develop` has the Next.js docs site at `/lab/` from `site/` (PR #16, ADR-0010), deployed to stage by CI. `main` does not have it yet.
 - PR #17 (Dependabot minor/patch) was trimmed to the repo-only bumps (`@testing-library/user-event` 14.6.15, `typescript-eslint` ^8.76.0). The shared-tool bumps (`@lhci/cli` 0.18.0, `@types/node` ^26.6.12, `@types/react` ^19.3.4, `jsdom` ^31.3.0) were dropped; they are to be done in all three repos together.
 - `scripts/check-consistency.mjs`: resolves `catalog:` in the UI dependency check (PR #16 made it read the literal `catalog:`), scans `site/package.json`, and compares the brand icons as bytes (`shared/brand/` here, `playground/public/` in JS and DSA). CONVENTIONS line synced from the siblings. Result: `check-consistency: ok` across all three repos. Tested by changing one icon byte (caught) and one catalog version (caught).
