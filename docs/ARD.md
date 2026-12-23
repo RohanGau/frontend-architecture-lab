@@ -37,4 +37,4 @@ Proposed from the ADRs. **You:** confirm or reorder; this is the exercise.
 ## Next
 
 - Step 3: decision matrix (Traditional SPA, Islands, Client-side micro frontends) over these ranks.
-- Step 4: write the rendering ADR as `docs/adr/0008-rendering-architecture.md` (this repo's numbering, not `002-`).
+- Step 4: write the rendering ADR as `docs/adr/0011-rendering-architecture.md` (this repo's numbering, not `002-`).

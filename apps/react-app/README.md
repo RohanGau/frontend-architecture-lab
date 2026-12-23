@@ -6,6 +6,8 @@ The mount path is set in three places that must agree ([ADR-0004](../../docs/adr
 
 ## Walkthrough page
 
+> Superseded by the `/lab/` docs site in [`site/`](../../site) ([ADR-0010](../../docs/adr/0010-lab-docs-site-is-a-next-static-export.md)). The walkthrough still builds and ships here until it is removed in a follow-up.
+
 The page is a techie walkthrough with the same three regions for every app: titles in the left `nav`, the selected app's overview in `main` (the "Open app" link first), and its topics in the right `aside`. The selection is the URL hash, `#/app/<id>`, so every view is linkable. DOM order is the reading order at every width: phones (< `md`) get one column with the app nav as a sideways-scrolling row, tablets (`md`) a nav column with overview then topics, desktops (`lg`) three columns. An `ErrorBoundary` in `src/components/app/` wraps the app; an unknown `#/app/<id>` falls back to the first app and the URL is rewritten to match.
 
 - `src/components/walkthrough/WalkthroughLayout.tsx`: the one layout component (props: `apps`, `topics`, `noteHref`).
@@ -34,7 +36,7 @@ pnpm --filter react-app lint
 | Stage       | `react-app-stage` | `pnpm --filter react-app deploy:stage` (builds with `CLOUDFLARE_ENV=stage`) |
 | Production  | `react-app`       | `pnpm --filter react-app deploy:prod`                                       |
 
-Normally you don't deploy by hand: a push to `develop` deploys stage and a merge to `main` deploys production from GitHub Actions ([ADR-0006](../../docs/adr/0006-deploy-from-ci-by-branch.md)). Locally, `pnpm lab:deploy --stage` (then `--prod`) runs this app's checks, deploys it only if they pass, and lists it on the `/lab/` hub from its `lab` manifest in `package.json` ([ADR-0005](../../docs/adr/0005-lab-hub-and-gated-manual-deploy.md)). The commands above deploy this app alone and do not update the hub.
+Normally you don't deploy by hand: a push to `develop` deploys stage and a merge to `main` deploys production from GitHub Actions ([ADR-0006](../../docs/adr/0006-deploy-from-ci-by-branch.md)). Locally, `pnpm lab:deploy --stage` (then `--prod`) runs this app's checks, deploys it only if they pass, and lists it on the `/lab/` docs site from its `lab` manifest in `package.json` ([ADR-0005](../../docs/adr/0005-lab-hub-and-gated-manual-deploy.md)). The commands above deploy this app alone and do not update the docs site.
 
 Both end in `wrangler deploy`, which follows `.wrangler/deploy/config.json` to the generated `dist/wrangler.json`. Check what will ship without deploying: `pnpm --filter react-app build && pnpm --filter react-app exec wrangler deploy --dry-run`.
 

@@ -50,3 +50,4 @@ _Fill in after step 4._
 ## Log
 
 - 2026-12-20: note created; L3 for lab-hub recorded from dependency-cruiser; next: L3 for `apps/web` on a `topic/c4-visualization` branch.
+- 2026-12-21: `apps/lab-hub` replaced by the `site/` docs site ([ADR-0010](../adr/0010-lab-docs-site-is-a-next-static-export.md)); the lab-hub L3 above is history. `site/` has modules `content`, `docs-ui`, `seo` and is the next L3 candidate (`pnpm --filter lab-site lint:deps`).

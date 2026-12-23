@@ -18,5 +18,7 @@ __pycache__/
 .venv/
 *.report.html
 worker-configuration.d.ts
-apps/lab-hub/src/modules/docs/docs.gen.ts
-apps/lab-hub/src/modules/seo/icons.gen.ts
+.next/
+site/out/
+next-env.d.ts
+*.tsbuildinfo

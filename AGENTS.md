@@ -45,6 +45,7 @@ docs/
   adr/               # decisions about this repo and its experiments
   TRACKER.md         # topic index and status
   architecture.mmd   # C4 L1-L2 of the ecosystem
+site/                # Next.js docs site at /lab/: renders docs/ and links every lab (ADR-0010)
 apps/<slug>/         # one pnpm workspace app per topic, created only when the topic starts
 python/<slug>/       # non-JS topics, outside the pnpm workspace
 scripts/             # repo tooling (check-agents, check-labs, lab-deploy, smoke, run-affected)
@@ -57,17 +58,17 @@ pnpm install
 pnpm test           # every app's `test` script
 pnpm format         # prettier --write .
 pnpm check          # prettier --check + check-agents (skills, links, memory) + check-labs (lab mounts)
-pnpm lab:deploy --stage|--prod [--dry-run]   # gated deploy of every lab app, then the /lab hub (user runs it)
+pnpm lab:deploy --stage|--prod [--dry-run]   # gated deploy of every lab app, then the /lab docs site
 pnpm verify         # check + typecheck + lint + test + build across every app (what CI runs)
-pnpm smoke --stage|--prod [--dry-run]       # curl the hub and every lab on the live host; CI runs it after deploy
+pnpm smoke --stage|--prod [--dry-run]       # curl the docs site and every lab on the live host; CI runs it after deploy
 pnpm vitals         # after build: Lighthouse CI budgets (LCP, CLS, TBT, perf, a11y) on /lab/ and every lab; CI runs it
 ```
 
-Run `pnpm verify` before you finish. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`. To be covered by hooks and CI, an app names its scripts `typecheck`, `lint`, `test`, `build` (missing ones are skipped). Every lab must pass `pnpm vitals` ([ADR-0007](docs/adr/0007-web-vitals-budgets-gate-every-lab.md)); run it when a change touches what a page loads.
+Run `pnpm verify` before you finish. The docs site runs with `pnpm --filter lab-site dev` (http://localhost:5180/lab/); it reads `docs/` at build time, so a new note or ADR shows up without code changes. A topic app adds its own `dev`, `build`, `test` scripts and is run with `pnpm --filter <slug> <script>`. To be covered by hooks and CI, an app names its scripts `typecheck`, `lint`, `test`, `build` (missing ones are skipped). Every lab must pass `pnpm vitals` ([ADR-0007](docs/adr/0007-web-vitals-budgets-gate-every-lab.md)); run it when a change touches what a page loads.
 
 ## Quality gates
 
-Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` formats staged files and runs `typecheck` + `lint` in touched apps; `commit-msg` requires a conventional commit (`type(slug): subject`); `pre-push` runs `pnpm check` plus `typecheck`, `lint`, `test`, `build` in changed apps. Never bypass with `--no-verify`. CI is the same set on GitHub Actions (`.github/workflows/ci.yml`) and GitLab CI (`.gitlab-ci.yml`); change both together. Only GitHub deploys: its `deploy` job runs `pnpm lab:deploy` after `verify` on `develop` (stage) and `main` (production) ([ADR-0006](docs/adr/0006-deploy-from-ci-by-branch.md)).
+Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` formats staged files and runs `typecheck` + `lint` in touched apps; `commit-msg` requires a conventional commit (`type(slug): subject`); `pre-push` runs `pnpm check` plus `typecheck`, `lint`, `test`, `build` in changed apps. Never bypass with `--no-verify`. CI is the same set on GitHub Actions (`.github/workflows/ci.yml`) and GitLab CI (`.gitlab-ci.yml`); change both together. Both also run a non-blocking `consistency` job: the cross-repo check with the siblings at `develop` ([docs/CONVENTIONS.md](docs/CONVENTIONS.md#consistency-check)); red means a shared change must be ported to the siblings. Only GitHub deploys: its `deploy` job runs `pnpm lab:deploy` after `verify` on `develop` (stage) and `main` (production) ([ADR-0006](docs/adr/0006-deploy-from-ci-by-branch.md)).
 
 ## Non-negotiable rules
 
@@ -83,7 +84,7 @@ Git hooks (husky, [ADR-0003](docs/adr/0003-git-hooks-and-ci.md)): `pre-commit` f
 
 - **TypeScript** `strict: true` plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns` and `verbatimModuleSyntax`, ESM only, no `any` (use `unknown` and narrow). Every app's `tsconfig.json` extends the root `tsconfig.base.json` and adds only its own `lib`, `jsx` and `types`. Prettier config in `.prettierrc` is the only formatter.
 - **Dependencies:** a dev tool used by two or more apps gets one version in the `catalog:` of `pnpm-workspace.yaml`, and apps reference it as `"catalog:"`. Node version: `.nvmrc` (CI reads it). Worker binding types come from `wrangler types`, not `@cloudflare/workers-types`.
-- **Modular monolith inside each app:** `src/modules/<domain>/` with one public `index.ts`; other modules import only that file; no cycles. Enforced with dependency-cruiser: `pnpm lint` in `apps/lab-hub` runs `lint:deps` (config `.dependency-cruiser.cjs`); copy both into any new app that has `src/modules/` (skill: `module-boundaries`).
+- **Modular monolith inside each app:** `src/modules/<domain>/` with one public `index.ts`; other modules import only that file; no cycles. Enforced with dependency-cruiser: `pnpm lint` in `site/` runs `lint:deps` (config `.dependency-cruiser.cjs`); copy both into any new app that has `src/modules/` (skill: `module-boundaries`).
 - **State:** server state in a query cache (TanStack Query/DB), UI state local to the component that owns it; lift only when two siblings need it. No global store by default.
 - **Components:** composition over configuration (children/slots, compound components) instead of boolean-prop explosions. React Server Components by default where available; push `'use client'` to small leaves ("donut" pattern).
 - **Edges:** wrap every external system (HTTP API, storage, AI provider) in one adapter module so it can be faked in tests (ports and adapters).

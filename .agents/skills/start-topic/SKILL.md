@@ -11,7 +11,7 @@ metadata:
 
 - If the user named one, match it to a TRACKER row (fuzzy match on the title is fine).
 - If they said "next", take item 1 of **Next** in `docs/agents/HANDOFF.md`; if empty, the first `in progress` row, else the first `todo` row in TRACKER order.
-- Choose the slug: the app name in the "Lives in" column if there is one (`astro-faux-spa`), else a short kebab-case name (`dom-depth`, `pragmatic-architecture`).
+- Choose the slug: the one registered for that row in `site/src/modules/content/topics.ts` (the docs site builds `/lab/docs/topics/<slug>/` from `docs/topics/<slug>.md`). For a new TRACKER row, add it there: the app name in the "Lives in" column if there is one (`astro-faux-spa`), else a short kebab-case name (`dom-depth`, `pragmatic-architecture`).
 
 ## 2. Resume if it exists
 

@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: superseded by 0010
 ---
 
 # The walkthrough layout lives in react-app and reads TRACKER at build time
+
+> Superseded by [ADR-0010](0010-lab-docs-site-is-a-next-static-export.md): the topic walkthrough is now the `/lab/` docs site in `site/`. The `react-app` walkthrough stays until it is removed.
 
 The owner wants a "techie walkthrough" of the repo: for every app, its title on the left, the overview in the middle with the link to open the app at the top, and its topics on the right, built with shadcn/ui (2026-12-20). `apps/react-app` already has shadcn/ui, Tailwind 4 and the Workers mount, and AGENTS rule 1 forbids a new app without a topic. The decision: one `WalkthroughLayout` component in `react-app`, with apps written in `src/lib/walkthrough-data.ts` and topics parsed from `docs/TRACKER.md` through a Vite `?raw` import.
 

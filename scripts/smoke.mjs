@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Post-deploy smoke test: every live lab URL must answer 200 (docs/adr/0006).
 // Usage: node scripts/smoke.mjs --stage | --prod [--dry-run]
-// URLs come from the same manifests lab-deploy uses: the hub at /lab/ plus /lab/<dir>/ for every
-// app with a "lab" field in package.json. Retries cover edge propagation after a deploy.
+// URLs come from the same manifests lab-deploy uses: the docs site at /lab/ (home and one docs
+// page, so client routes are covered too) plus /lab/<dir>/ for every app with a "lab" field in
+// package.json. Retries cover edge propagation after a deploy.
 import { HOSTS, labApps } from './lab-apps.mjs';
 
 const args = process.argv.slice(2);
@@ -14,6 +15,7 @@ if (!target || (args.includes('--prod') && args.includes('--stage'))) {
 
 const smokeUrls = (host) => [
   `https://${host}/lab/`,
+  `https://${host}/lab/docs/tracker/`,
   ...labApps().map((a) => `https://${host}/lab/${a.dir}/`),
 ];
 

@@ -47,3 +47,4 @@ _Fill in after step 4._
 ## Log
 
 - 2026-12-20: note created; three draft gaps closed by tooling (risks 2, 8, 9); next: user runs the session.
+- 2026-12-21: `apps/lab-hub` replaced by `site/` ([ADR-0010](../adr/0010-lab-docs-site-is-a-next-static-export.md)); risk 9's `lint:deps` moved with it: 49 modules and 84 dependencies cruised in `site/`, no violations.

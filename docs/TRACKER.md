@@ -52,6 +52,7 @@ Status: `todo` · `in progress` · `done`. A `done` row must link a note, ADR or
 - `docs/adr/0007` (here) — blocking Lighthouse CI budgets (LCP, CLS, TBT, performance, accessibility) gate every lab via `pnpm vitals`.
 - `docs/adr/0008` (here) — the techie walkthrough layout (title left, overview middle, topics right) lives in `apps/react-app` and parses this file at build time.
 - `docs/adr/0009` (here) — SEO and branding: one shared head source (`shared/site-meta.ts`), production brand parity, stage `noindex`, hub-served icons, sitemap and robots.
+- `docs/adr/0010` (here) — `/lab/` is a Next.js static-export docs site in `site/` (topics left, content middle, headings right); replaces `apps/lab-hub`, supersedes 0008.
 
 ## Decisions (shared index)
 
@@ -73,4 +74,4 @@ Same owner, same domain, separate repos; none is scaffolded here (ADR-0001).
 ## Apps not yet tied to a topic
 
 - `apps/react-app` — React 19 + Vite SPA, reference app for the `/lab/<app>/` mount (ADR-0004) and the techie walkthrough of every app and topic (ADR-0008). Live: [rohangautam.dev/lab/react-app/](https://rohangautam.dev/lab/react-app/), stage: [stage.rohangautam.dev/lab/react-app/](https://stage.rohangautam.dev/lab/react-app/).
-- `apps/lab-hub` — Worker serving the `/lab/` landing page (live labs, curriculum from this file, ADRs) and the `/lab` 404 (ADR-0005). Live: [rohangautam.dev/lab/](https://rohangautam.dev/lab/).
+- `site/` (not an app) — Next.js docs site at `/lab/`: every topic's curriculum and notes, ADRs, docs and the labs list, built from `docs/` (ADR-0010). Live: [rohangautam.dev/lab/](https://rohangautam.dev/lab/).

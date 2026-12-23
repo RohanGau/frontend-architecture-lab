@@ -3,7 +3,8 @@
 // frontend-architecture-lab (this repo; the only one that sees the other two, so it hosts the check).
 // Diffs the shared files and conventions listed in docs/CONVENTIONS.md and exits 1 on drift.
 // Needs the three repos side by side (default: this repo's parent folder, or $WORK_DIR). Not part of
-// `pnpm verify` or CI, because CI checks out one repo. Run: `pnpm consistency`.
+// `pnpm verify`. CI runs it in the `consistency` job of all three ci.yml files (siblings at develop,
+// non-blocking). Run locally: `pnpm consistency`.
 // Justified differences are listed in EXCEPTIONS below and in each repo's CONVENTIONS "Exceptions".
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -76,6 +77,23 @@ for (const f of [
 
 const pkg = (r) => JSON.parse(read(r, 'package.json'));
 
+// `catalog:` specifiers resolve to the version in the repo's pnpm-workspace.yaml catalog.
+const catalogOf = (r) => {
+  const t = read(r, 'pnpm-workspace.yaml');
+  const cat = {};
+  if (t) for (const m of t.matchAll(/^ {2}['"]?([^'":\s]+)['"]?:\s*(\S+)\s*$/gm)) cat[m[1]] = m[2];
+  return cat;
+};
+const resolveDeps = (r, p) => {
+  const cat = catalogOf(r);
+  return Object.fromEntries(
+    Object.entries({ ...p.dependencies, ...p.devDependencies }).map(([n, v]) => [
+      n,
+      v === 'catalog:' ? cat[n] : v,
+    ])
+  );
+};
+
 // 1b. Shared UI library (docs/CONVENTIONS.md, "UI library"): same files under each repo's UI root.
 const UI_ROOT = { [JS]: 'playground', [DSA]: 'playground/src', [LAB]: 'apps/react-app/src' };
 const uiFiles = (r) => {
@@ -115,10 +133,7 @@ const UI_DEPS = [
   '@radix-ui/react-tabs',
   '@radix-ui/react-separator',
 ];
-const uiPkgDeps = (r) => {
-  const p = JSON.parse(read(r, UI_PKG[r]));
-  return { ...p.dependencies, ...p.devDependencies };
-};
+const uiPkgDeps = (r) => resolveDeps(r, JSON.parse(read(r, UI_PKG[r])));
 for (const r of REPOS) {
   const all = uiPkgDeps(r);
   for (const d of UI_DEPS) if (!all[d]) fail('ui deps', `${r}: missing ${d}`);
@@ -150,6 +165,23 @@ const sameIn = (check, repos, get) => {
 sameIn('shell file list', SHELL_REPOS, (r) => shellFiles(r).join('\n') || null);
 for (const f of shellFiles(DSA))
   sameIn(`shell ${f}`, SHELL_REPOS, (r) => read(r, join(UI_ROOT[r], f)));
+
+// 1d. Brand icons (docs/CONVENTIONS.md, ADR-0009): the icon files in LAB `shared/brand/` are
+// byte-identical to the same names in each playground's `public/`.
+const BRAND_DIR = { [JS]: 'playground/public', [DSA]: 'playground/public', [LAB]: 'shared/brand' };
+const bytes = (r, f) => {
+  const abs = join(dir(r), BRAND_DIR[r], f);
+  return existsSync(abs) ? readFileSync(abs).toString('base64') : null;
+};
+const brandRoot = join(dir(LAB), BRAND_DIR[LAB]);
+const brandFiles = existsSync(brandRoot) ? readdirSync(brandRoot).sort() : [];
+if (!brandFiles.length) fail('brand icons', `${LAB}: ${BRAND_DIR[LAB]}/ is empty or missing`);
+for (const f of brandFiles)
+  same(
+    `brand ${f}`,
+    (r) => bytes(r, f),
+    () => '(binary)'
+  );
 
 // 2. Hooks and lint-staged.
 for (const h of ['pre-commit', 'pre-push']) same(`hook ${h}`, (r) => read(r, `.husky/${h}`));
@@ -184,13 +216,14 @@ function ciJobs(r) {
 const ci = Object.fromEntries(REPOS.map((r) => [r, ciJobs(r)]));
 same('ci header', (r) => ci[r]?.header ?? null);
 same('ci job names', (r) => (ci[r] ? Object.keys(ci[r].jobs).join(',') : null));
-for (const job of ['verify', 'vitals', 'deploy']) {
+for (const job of ['verify', 'vitals', 'consistency', 'deploy']) {
   same(`ci job ${job} timeout`, (r) => ci[r]?.jobs[job]?.timeout ?? null);
   same(`ci job ${job} needs`, (r) => (ci[r]?.jobs[job] ? ci[r].jobs[job].needs : null));
 }
 same('ci job verify steps', (r) => ci[r]?.jobs.verify?.steps ?? null);
 same('ci job vitals steps', (r) => ci[r]?.jobs.vitals?.steps ?? null);
 same('ci job deploy steps', (r) => ci[r]?.jobs.deploy?.steps ?? null);
+same('ci job consistency steps', (r) => ci[r]?.jobs.consistency?.steps ?? null);
 
 // 5. package.json: scripts, engines, packageManager, tool versions.
 same('engines', (r) => JSON.stringify(pkg(r).engines));
@@ -211,21 +244,12 @@ for (const r of REPOS) {
     );
 }
 
-// Tool versions: root deps, workspace catalog and apps, resolved through `catalog:`.
-const catalogOf = (r) => {
-  const t = read(r, 'pnpm-workspace.yaml');
-  const cat = {};
-  if (t) for (const m of t.matchAll(/^ {2}['"]?([^'":\s]+)['"]?:\s*(\S+)\s*$/gm)) cat[m[1]] = m[2];
-  return cat;
-};
+// Tool versions: root deps, workspace catalog, apps and the LAB docs site.
 const versions = {}; // tool -> [[where, version]]
 function collect(r, file, where) {
   const p = JSON.parse(readFileSync(file, 'utf8'));
-  const cat = catalogOf(r);
-  for (const [name, v] of Object.entries({ ...p.dependencies, ...p.devDependencies })) {
-    const ver = v === 'catalog:' ? cat[name] : v;
+  for (const [name, ver] of Object.entries(resolveDeps(r, p)))
     if (ver) (versions[name] ??= []).push([where, ver]);
-  }
 }
 for (const r of REPOS) {
   collect(r, join(dir(r), 'package.json'), r);
@@ -234,6 +258,8 @@ for (const r of REPOS) {
     for (const a of readdirSync(apps))
       if (existsSync(join(apps, a, 'package.json')))
         collect(r, join(apps, a, 'package.json'), `${r}/apps/${a}`);
+  const site = join(dir(r), 'site', 'package.json');
+  if (existsSync(site)) collect(r, site, `${r}/site`);
   for (const [name, ver] of Object.entries(catalogOf(r)))
     (versions[name] ??= []).push([`${r} catalog`, ver]);
 }

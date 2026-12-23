@@ -22,11 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4; version comes from "packageManager" in package.json
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4; version comes from "packageManager" in package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -46,11 +46,11 @@ jobs:
     env:
       WRANGLER_SEND_METRICS: 'false'
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -58,11 +58,51 @@ jobs:
       - run: pnpm build
       - run: pnpm vitals
       - if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vitals-reports
           path: reports/vitals
           if-no-files-found: ignore
+
+  # Cross-repo drift check (frontend-architecture-lab/scripts/check-consistency.mjs, CONVENTIONS.md).
+  # Siblings at develop, this repo at the commit under test, side by side in work/. Zero dependencies,
+  # so no install. Not in deploy `needs` and not a required check: a shared change lands one repo at a
+  # time, so a red run means "port this change to the siblings", not "this PR is broken".
+  consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: github.event.repository.name != 'js-fundamentals'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RohanGau/js-fundamentals
+          ref: develop
+          path: work/js-fundamentals
+          persist-credentials: false
+      - if: github.event.repository.name != 'data-structure-and-algorithm'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RohanGau/data-structure-and-algorithm
+          ref: develop
+          path: work/data-structure-and-algorithm
+          persist-credentials: false
+      - if: github.event.repository.name != 'frontend-architecture-lab'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RohanGau/frontend-architecture-lab
+          ref: develop
+          path: work/frontend-architecture-lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: work/${{ github.event.repository.name }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: work/${{ github.event.repository.name }}/.nvmrc
+      - run: node work/frontend-architecture-lab/scripts/check-consistency.mjs
+        env:
+          WORK_DIR: work
 
   # ADR-0006: develop deploys stage, main deploys production, only after `verify` and `vitals` pass.
   # Secrets live in the GitHub Environment, which only the matching branch can use.
@@ -82,16 +122,16 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Gated deploy of every lab app, then the /lab hub
+      - name: Gated deploy of every lab app, then the /lab docs site
         run: pnpm lab:deploy ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}
-      - name: Smoke test the live URLs (hub and every lab, from their manifests)
+      - name: Smoke test the live URLs (docs site and every lab, from their manifests)
         run: pnpm smoke ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}
