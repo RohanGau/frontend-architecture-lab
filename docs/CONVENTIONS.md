@@ -7,19 +7,19 @@ The standard shared by `js-fundamentals`, `data-structure-and-algorithm` and `fr
 | Tool                 | Version                                                                                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Node                 | 24 (`.nvmrc`), `engines.node` >=22.19.0                                                                                                                                               |
-| pnpm                 | 10.14.0 (`packageManager`)                                                                                                                                                            |
+| pnpm                 | 12.30.1 (`packageManager`)                                                                                                                                                            |
 | TypeScript           | ^5.9.3                                                                                                                                                                                |
-| Vite                 | ^8.4.2                                                                                                                                                                                |
+| Vite                 | ^8.4.4                                                                                                                                                                                |
 | Vitest               | ^5.1.2 (and `@vitest/ui` to match)                                                                                                                                                    |
 | @vitejs/plugin-react | ^6.3.1                                                                                                                                                                                |
-| @types/node          | ^26.6.11                                                                                                                                                                              |
+| @types/node          | ^26.6.12                                                                                                                                                                              |
 | Prettier             | ^3.10.3                                                                                                                                                                               |
-| Wrangler             | ^4.173.1                                                                                                                                                                              |
+| Wrangler             | ^4.175.0                                                                                                                                                                              |
 | @lhci/cli            | 0.17.0 (pinned)                                                                                                                                                                       |
 | React / React DOM    | ^19.3.1                                                                                                                                                                               |
 | Tailwind CSS         | ^4.3.5 (with `@tailwindcss/vite`)                                                                                                                                                     |
 | shadcn/ui deps       | class-variance-authority ^0.7.1, clsx ^2.1.1, tailwind-merge ^3.7.3, lucide-react ^1.94.0, @radix-ui/react-slot ^1.5.4, @radix-ui/react-tabs ^1.2.6, @radix-ui/react-separator ^1.2.4 |
-| Playground           | monaco-editor ^0.58.0, @monaco-editor/react ^4.7.0, esbuild-wasm ^0.28.2, marked ^14.1.4                                                                                              |
+| Playground           | monaco-editor ^0.58.0, @monaco-editor/react ^4.7.0, esbuild-wasm ^0.28.2, marked ^18.4.2                                                                                              |
 
 Only repos that use a tool carry it. Bump all three together; `data-structure-and-algorithm/package.json` is the reference.
 
