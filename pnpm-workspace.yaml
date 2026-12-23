@@ -6,8 +6,8 @@ packages:
 # Add a tool here once a second app needs it; app-specific deps stay in the app.
 catalog:
   '@eslint/js': ^9.39.5
-  '@types/node': ^26.6.11
-  '@types/react': ^19.3.3
+  '@types/node': ^26.6.12
+  '@types/react': ^19.3.4
   '@types/react-dom': ^19.3.0
   '@vitejs/plugin-react': ^6.3.1
   axe-core: ^4.14.1
@@ -21,4 +21,12 @@ catalog:
   typescript-eslint: ^8.76.0
   vitest: ^5.1.2
   vitest-axe: ^0.1.0
-  wrangler: ^4.173.1
+  wrangler: ^4.175.0
+
+# Install scripts pnpm may run; neither needs its own here.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# Keeps pnpm-lock.yaml a single YAML document, so GitHub's dependency graph sees every dependency.
+pmOnFail: ignore

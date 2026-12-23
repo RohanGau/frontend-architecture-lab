@@ -19,18 +19,12 @@ module.exports = {
       assertions: {
         'largest-contentful-paint': [
           'error',
-          { maxNumericValue: 2500, aggregationMethod: 'median-run' },
+          { maxNumericValue: 2500, aggregationMethod: 'median' },
         ],
-        'cumulative-layout-shift': [
-          'error',
-          { maxNumericValue: 0.1, aggregationMethod: 'median-run' },
-        ],
-        'total-blocking-time': ['error', { maxNumericValue: 200, aggregationMethod: 'median-run' }],
-        'first-contentful-paint': [
-          'warn',
-          { maxNumericValue: 1800, aggregationMethod: 'median-run' },
-        ],
-        'categories:performance': ['error', { minScore: 0.9, aggregationMethod: 'median-run' }],
+        'cumulative-layout-shift': ['error', { maxNumericValue: 0.1, aggregationMethod: 'median' }],
+        'total-blocking-time': ['error', { maxNumericValue: 200, aggregationMethod: 'median' }],
+        'first-contentful-paint': ['warn', { maxNumericValue: 1800, aggregationMethod: 'median' }],
+        'categories:performance': ['error', { minScore: 0.9, aggregationMethod: 'median' }],
         'categories:accessibility': ['error', { minScore: 0.95 }],
         'categories:best-practices': ['warn', { minScore: 0.9 }],
         'categories:seo': ['warn', { minScore: 0.9 }],

@@ -2,7 +2,7 @@
   "name": "frontend-architecture-lab",
   "private": true,
   "description": "Hands-on workbench for the Frontend Architecture Learning Roadmap & Practice Tracker",
-  "packageManager": "pnpm@10.14.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.19.0"
   },

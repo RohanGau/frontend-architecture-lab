@@ -10,7 +10,7 @@ Answers to questions that have already been asked or decided. Agents: check here
 
 ## Toolchain
 
-- Node 24 locally, pnpm 10.14.0 (`packageManager` field), ESM, TypeScript strict.
+- Node 24 locally, pnpm 12.30.1 (`packageManager` field), ESM, TypeScript strict.
 - Tests: Vitest (TS), Playwright (browser), `unittest` (Python, `python/` only).
 - Formatting: Prettier with the repo `.prettierrc`; nothing else.
 - Diagrams: Mermaid (C4 syntax for architecture, `sequenceDiagram` for flows). No image exports in git.
