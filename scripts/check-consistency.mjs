@@ -79,9 +79,11 @@ const pkg = (r) => JSON.parse(read(r, 'package.json'));
 
 // `catalog:` specifiers resolve to the version in the repo's pnpm-workspace.yaml catalog.
 const catalogOf = (r) => {
-  const t = read(r, 'pnpm-workspace.yaml');
+  const t = read(r, 'pnpm-workspace.yaml') ?? '';
+  // Only the `catalog:` block holds versions; it ends at the next top-level key.
+  const block = t.split(/^catalog:\n/m)[1]?.split(/^(?=[^\s#])/m)[0] ?? '';
   const cat = {};
-  if (t) for (const m of t.matchAll(/^ {2}['"]?([^'":\s]+)['"]?:\s*(\S+)\s*$/gm)) cat[m[1]] = m[2];
+  for (const m of block.matchAll(/^ {2}['"]?([^'":\s]+)['"]?:\s*(\S+)\s*$/gm)) cat[m[1]] = m[2];
   return cat;
 };
 const resolveDeps = (r, p) => {

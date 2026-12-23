@@ -22,3 +22,11 @@ catalog:
   vitest: ^5.1.2
   vitest-axe: ^0.1.0
   wrangler: ^4.175.0
+
+# Install scripts pnpm may run; neither needs its own here.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# Keeps pnpm-lock.yaml a single YAML document, so GitHub's dependency graph sees every dependency.
+pmOnFail: ignore
