@@ -4,6 +4,14 @@ on:
   push:
     branches: [develop, main]
   pull_request:
+  # The Learning API published or rolled back a release (rohan-fullstack-lab ADR-0005) and asked for a
+  # rebuild of main (production) or develop (stage) with an Actions-only token. Also runnable by hand.
+  workflow_dispatch:
+    inputs:
+      learning:
+        description: Why the Learning API asked for this rebuild; empty for a manual run
+        required: false
+        type: string
 
 # Superseded PR runs are cancelled; pushes to develop/main are not, so a deploy never stops halfway.
 concurrency:
@@ -17,10 +25,50 @@ env:
   HUSKY: '0'
 
 jobs:
+  # ADR-0011: fetches this environment's current Learning release once and hands the same file to
+  # verify, vitals and deploy, so the build that is tested is the build that is deployed. Only when the
+  # environment's variable LEARNING_USE_RELEASE is 'true' (set it after release 1 is published);
+  # otherwise, and on pull requests, builds read the repo files.
+  learning-release:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'stage' }}
+    outputs:
+      fetched: ${{ steps.fetch.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: vars.LEARNING_USE_RELEASE == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: vars.LEARNING_USE_RELEASE == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Fetch the current Learning release (checksum-verified, retried while the API wakes)
+        id: fetch
+        if: vars.LEARNING_USE_RELEASE == 'true'
+        run: node site/scripts/fetch-learning-release.mjs site/.learning/release.json
+        env:
+          LEARNING_API_URL: ${{ vars.LEARNING_API_URL }}
+      - if: steps.fetch.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: learning-release
+          path: site/.learning/release.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
   # Same gate as the pre-push hook, but over every app (the hook only runs the changed ones).
   verify:
+    needs: learning-release
+    # Runs when learning-release succeeded or was skipped (pull requests), never after it failed.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      LEARNING_RELEASE_FILE: ${{ needs.learning-release.outputs.fetched == 'true' && format('{0}/site/.learning/release.json', github.workspace) || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,6 +79,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Use the Learning release fetched by learning-release
+        if: needs.learning-release.outputs.fetched == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: learning-release
+          path: site/.learning
       - name: Audit dependencies (high and critical block)
         run: pnpm audit --audit-level=high
       - run: pnpm check
@@ -41,9 +95,13 @@ jobs:
 
   # ADR-0007: Lighthouse mobile, median of 3, blocking Core Web Vitals budgets for every lab. Own job so it runs alongside `verify`; deploy waits for both.
   vitals:
+    needs: learning-release
+    # Runs when learning-release succeeded or was skipped (pull requests), never after it failed.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      LEARNING_RELEASE_FILE: ${{ needs.learning-release.outputs.fetched == 'true' && format('{0}/site/.learning/release.json', github.workspace) || '' }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,6 +113,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Use the Learning release fetched by learning-release
+        if: needs.learning-release.outputs.fetched == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: learning-release
+          path: site/.learning
       - run: pnpm build
       - run: pnpm vitals
       - if: failure()
@@ -107,8 +171,8 @@ jobs:
   # ADR-0006: develop deploys stage, main deploys production, only after `verify` and `vitals` pass.
   # Secrets live in the GitHub Environment, which only the matching branch can use.
   deploy:
-    needs: [verify, vitals]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    needs: [learning-release, verify, vitals]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -121,6 +185,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WRANGLER_SEND_METRICS: 'false'
+      LEARNING_RELEASE_FILE: ${{ needs.learning-release.outputs.fetched == 'true' && format('{0}/site/.learning/release.json', github.workspace) || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,6 +196,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Use the Learning release fetched by learning-release
+        if: needs.learning-release.outputs.fetched == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: learning-release
+          path: site/.learning
       - name: Gated deploy of every lab app, then the /lab docs site
         run: pnpm lab:deploy ${{ github.ref == 'refs/heads/main' && '--prod' || '--stage' }}
       - name: Smoke test the live URLs (docs site and every lab, from their manifests)

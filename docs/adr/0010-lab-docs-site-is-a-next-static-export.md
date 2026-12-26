@@ -16,7 +16,7 @@ The owner wants `/lab/` to read like documentation: every topic in a left sideba
 
 ## Consequences
 
-- Content is read from `docs/` at build: TRACKER (status, "Lives in"), `docs/curriculum/roadmap.txt` (Module 1 and the 17 special topics in full; modules 2 to 8 only from its overview table), `docs/topics/<slug>.md` (notes), ADRs, ARD, risks, conventions, glossary, `architecture.mmd`. HANDOFF and PREFERENCES are not published. The slug list lives in `site/src/modules/content/topics.ts`; a test fails if it drifts from TRACKER or the roadmap.
+- Content is read from `docs/` at build (topic pages can come from a Learning release instead, ADR-0011): TRACKER (status, "Lives in"), `docs/curriculum/roadmap.txt` (Module 1 and the 17 special topics in full; modules 2 to 8 only from its overview table), `docs/topics/<slug>.md` (notes), ADRs, ARD, risks, conventions, glossary, `architecture.mmd`. HANDOFF and PREFERENCES are not published. The slug list lives in `site/src/modules/content/topics.ts`; a test fails if it drifts from TRACKER or the roadmap.
 - Links in markdown are rewritten: a link to a rendered doc becomes its site route, anything else in the repo goes to GitHub. No raw HTML is rendered.
 - CSP: Next inlines its RSC payload in `<script>` tags. `site/scripts/export.mjs` adds a per-page `<meta>` CSP with the sha256 of each inline script (no `unsafe-inline`); `_headers` adds `frame-ancestors 'none'` and the other headers.
 - `lab:deploy` builds the site last with `LAB_APPS` set to the apps that deployed; labs not in that list show as offline. The Worker keeps the name `lab-hub` so its routes move with it. `docs` and `404` are reserved lab folder names (`check-labs`).

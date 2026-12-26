@@ -35,6 +35,9 @@ const EXCEPTIONS = {
     [LAB]: 'deploy runs gated pnpm lab:deploy, not a single wrangler deploy, ADR-0006',
   },
   'script verify': { [LAB]: 'verify also runs lint' },
+  'ci job names': {
+    [LAB]: 'no learning-code-report job: the architecture track has no runnable code',
+  },
   'gitignore repo block': { '*': 'repo-specific by design' },
 };
 const excused = (check, repo) => {
