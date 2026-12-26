@@ -20,5 +20,6 @@ __pycache__/
 worker-configuration.d.ts
 .next/
 site/out/
+site/.learning/
 next-env.d.ts
 *.tsbuildinfo
