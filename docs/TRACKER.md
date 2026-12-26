@@ -53,6 +53,7 @@ Status: `todo` · `in progress` · `done`. A `done` row must link a note, ADR or
 - `docs/adr/0008` (here) — the techie walkthrough layout (title left, overview middle, topics right) lives in `apps/react-app` and parses this file at build time.
 - `docs/adr/0009` (here) — SEO and branding: one shared head source (`shared/site-meta.ts`), production brand parity, stage `noindex`, hub-served icons, sitemap and robots.
 - `docs/adr/0010` (here) — `/lab/` is a Next.js static-export docs site in `site/` (topics left, content middle, headings right); replaces `apps/lab-hub`, supersedes 0008.
+- `docs/adr/0011` (here) — topic pages can build from the `architecture` Learning release that `rohan-fullstack-lab` publishes (fetched in CI when `LEARNING_USE_RELEASE` is `true`); `docs/` stays the default.
 
 ## Decisions (shared index)
 
@@ -62,6 +63,7 @@ Each repo keeps its own ADR numbering (no renumbering). Same decisions, one link
 - Deploy: [js-fundamentals ADR-0002](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0002-deploy-playground-at-js-path.md), [data-structure-and-algorithm ADR-0002](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0002-deploy-playground-at-dsa-path.md), [frontend-architecture-lab ADR-0006](adr/0006-deploy-from-ci-by-branch.md)
 - Web Vitals: [js-fundamentals ADR-0003](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0003-web-vitals-budgets.md), [data-structure-and-algorithm ADR-0003](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0003-web-vitals-budgets.md), [frontend-architecture-lab ADR-0007](adr/0007-web-vitals-budgets-gate-every-lab.md)
 - Playground shell: [js-fundamentals ADR-0004](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0004-shared-playground-shell.md), [data-structure-and-algorithm ADR-0004](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0004-shared-playground-shell.md)
+- Learning releases: [js-fundamentals ADR-0005](https://github.com/RohanGau/js-fundamentals/blob/main/docs/adr/0005-playground-builds-from-a-learning-release.md), [data-structure-and-algorithm ADR-0005](https://github.com/RohanGau/data-structure-and-algorithm/blob/main/docs/adr/0005-playground-builds-from-a-learning-release.md), [frontend-architecture-lab ADR-0011](adr/0011-topic-pages-can-build-from-a-learning-release.md)
 
 ## Sibling repos (reference, not topics)
 

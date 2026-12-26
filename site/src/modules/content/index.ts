@@ -10,17 +10,11 @@ import {
   type RouteMap,
   type TocHeading,
 } from './markdown.ts';
-import { GITHUB_BLOB, listRepoDir, readRepoFile, repoFileExists } from './repo.ts';
+import { parseRelease, releaseTopics, type TopicContent } from './release.ts';
+import { GITHUB_BLOB, listRepoDir, readPath, readRepoFile, repoFileExists } from './repo.ts';
 import { parseRoadmap, roadmapTitle, topicCurriculum } from './roadmap.ts';
-import { TOPICS, type TopicDef } from './topics.ts';
-import {
-  parseAdr,
-  parseTracker,
-  stripFrontmatter,
-  type AdrMeta,
-  type Status,
-  type TrackerRow,
-} from './tracker.ts';
+import { TOPICS } from './topics.ts';
+import { parseAdr, parseTracker, stripFrontmatter, type AdrMeta, type Status } from './tracker.ts';
 
 export type { RenderedDoc, Status, TocHeading };
 export { STATUSES } from './tracker.ts';
@@ -122,46 +116,62 @@ type Catalog = {
 
 let cached: Catalog | undefined;
 
-function build(): Catalog {
+/** Topics from TRACKER, the roadmap and docs/topics/*.md; throws if they drift from topics.ts. */
+export function fileTopics(): TopicContent[] {
   const tracker = parseTracker(readRepoFile('docs/TRACKER.md'));
   const roadmap = parseRoadmap(readRepoFile('docs/curriculum/roadmap.txt'));
-  const adrs: AdrMeta[] = listRepoDir('docs/adr')
-    .filter((f) => /^\d{4}-.*\.md$/.test(f))
-    .map((f) => parseAdr(f, readRepoFile(`docs/adr/${f}`)));
-  const labs = readLabs();
-
-  const routes = new Map<string, string>();
-  for (const t of TOPICS) routes.set(`docs/topics/${t.slug}.md`, topicHref(t.slug));
-  for (const a of adrs) routes.set(`docs/adr/${a.file}`, adrHref(a.id));
-  for (const d of DOCS) routes.set(d.file, docHref(d.slug));
-  const routeMap: RouteMap = routes;
-
   const rows = [...tracker.core, ...tracker.special];
-  const rowFor = (t: TopicDef): TrackerRow => {
-    const row = rows.find((r) => r.title === t.tracker);
-    if (!row) throw new Error(`content: no TRACKER row "${t.tracker}" (topics.ts, ${t.slug})`);
-    return row;
-  };
-
   const known = new Set(TOPICS.map((t) => t.tracker));
   const missing = rows.filter((r) => !known.has(r.title)).map((r) => r.title);
   if (missing.length) {
     throw new Error(`content: TRACKER rows without a slug in topics.ts: ${missing.join(', ')}`);
   }
+  return TOPICS.map((t) => {
+    const row = rows.find((r) => r.title === t.tracker);
+    if (!row) throw new Error(`content: no TRACKER row "${t.tracker}" (topics.ts, ${t.slug})`);
+    const curriculum = topicCurriculum(roadmap, t.roadmap);
+    if (!curriculum) throw new Error(`content: no roadmap section "${t.roadmap}" (${t.slug})`);
+    const topic: TopicContent = { slug: t.slug, group: t.group, row, curriculum };
+    const subtitle = roadmapTitle(roadmap, t.roadmap);
+    if (subtitle) topic.subtitle = subtitle;
+    const notePath = `docs/topics/${t.slug}.md`;
+    if (repoFileExists(notePath)) topic.note = readRepoFile(notePath);
+    return topic;
+  });
+}
+
+/**
+ * Topic pages come from the Learning release in LEARNING_RELEASE_FILE when it is set (CI fetches
+ * it, ADR-0011), else from the files in docs/.
+ */
+export function loadTopics(releaseFile = process.env.LEARNING_RELEASE_FILE): TopicContent[] {
+  if (!releaseFile) return fileTopics();
+  return releaseTopics(parseRelease(readPath(releaseFile)));
+}
+
+function build(): Catalog {
+  const adrs: AdrMeta[] = listRepoDir('docs/adr')
+    .filter((f) => /^\d{4}-.*\.md$/.test(f))
+    .map((f) => parseAdr(f, readRepoFile(`docs/adr/${f}`)));
+  const labs = readLabs();
+  const topics = loadTopics();
+
+  const routes = new Map<string, string>();
+  for (const t of topics) routes.set(`docs/topics/${t.slug}.md`, topicHref(t.slug));
+  for (const a of adrs) routes.set(`docs/adr/${a.file}`, adrHref(a.id));
+  for (const d of DOCS) routes.set(d.file, docHref(d.slug));
+  const routeMap: RouteMap = routes;
 
   const pages: Page[] = [];
 
-  for (const t of TOPICS) {
-    const row = rowFor(t);
-    const curriculum = topicCurriculum(roadmap, t.roadmap);
-    if (!curriculum) throw new Error(`content: no roadmap section "${t.roadmap}" (${t.slug})`);
+  for (const t of topics) {
+    const { row } = t;
     const notePath = `docs/topics/${t.slug}.md`;
-    const hasNote = repoFileExists(notePath);
     const chunks: MdRoot[] = [
-      parseMarkdown(curriculum, { fromFile: 'docs/curriculum/roadmap.txt', routes: routeMap }),
+      parseMarkdown(t.curriculum, { fromFile: 'docs/curriculum/roadmap.txt', routes: routeMap }),
       parseMarkdown('## My notes', { fromFile: notePath, routes: routeMap }),
-      hasNote
-        ? parseMarkdown(readRepoFile(notePath), {
+      t.note !== undefined
+        ? parseMarkdown(t.note, {
             fromFile: notePath,
             routes: routeMap,
             dropTitle: true,
@@ -176,7 +186,6 @@ function build(): Catalog {
     const where = renderMarkdown([
       parseMarkdown(row.where, { fromFile: 'docs/TRACKER.md', routes: routeMap }),
     ]);
-    const subtitle = roadmapTitle(roadmap, t.roadmap);
     const page: Page = {
       slug: ['topics', t.slug],
       href: topicHref(t.slug),
@@ -187,9 +196,10 @@ function build(): Catalog {
       status: row.status,
       livesIn: where.hast,
       doc,
-      source: `${GITHUB_BLOB}/${hasNote ? notePath : 'docs/curriculum/roadmap.txt'}`,
+      source: `${GITHUB_BLOB}/${repoFileExists(notePath) ? notePath : 'docs/curriculum/roadmap.txt'}`,
     };
-    if (subtitle && subtitle.toLowerCase() !== row.title.toLowerCase()) page.subtitle = subtitle;
+    if (t.subtitle && t.subtitle.toLowerCase() !== row.title.toLowerCase())
+      page.subtitle = t.subtitle;
     pages.push(page);
   }
 
@@ -237,10 +247,8 @@ function build(): Catalog {
     });
   }
 
-  const statusOf = (t: TopicDef) => rowFor(t).status;
-  const topicItem = (t: TopicDef): NavItem => {
-    const row = rowFor(t);
-    const item: NavItem = { href: topicHref(t.slug), label: row.title, status: row.status };
+  const topicItem = ({ slug, row }: TopicContent): NavItem => {
+    const item: NavItem = { href: topicHref(slug), label: row.title, status: row.status };
     if (row.n) item.prefix = row.n;
     return item;
   };
@@ -256,12 +264,12 @@ function build(): Catalog {
     {
       id: 'core',
       title: 'Core modules',
-      items: TOPICS.filter((t) => t.group === 'core').map(topicItem),
+      items: topics.filter((t) => t.group === 'core').map(topicItem),
     },
     {
       id: 'special',
       title: 'Special topics',
-      items: TOPICS.filter((t) => t.group === 'special').map(topicItem),
+      items: topics.filter((t) => t.group === 'special').map(topicItem),
     },
     {
       id: 'docs',
@@ -296,11 +304,11 @@ function build(): Catalog {
   });
 
   const counts: Record<Status, number> = { todo: 0, 'in progress': 0, done: 0 };
-  for (const t of TOPICS) counts[statusOf(t)]++;
+  for (const t of topics) counts[t.row.status]++;
   const home: Home = {
     counts,
-    total: TOPICS.length,
-    inProgress: TOPICS.filter((t) => statusOf(t) === 'in progress').map(topicItem),
+    total: topics.length,
+    inProgress: topics.filter((t) => t.row.status === 'in progress').map(topicItem),
     decisions: adrs
       .slice(-3)
       .reverse()

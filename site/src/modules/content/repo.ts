@@ -14,3 +14,5 @@ export const readRepoFile = (path: string): string => readFileSync(join(REPO_ROO
 export const repoFileExists = (path: string): boolean => existsSync(join(REPO_ROOT, path));
 export const listRepoDir = (path: string): string[] =>
   existsSync(join(REPO_ROOT, path)) ? readdirSync(join(REPO_ROOT, path)).sort() : [];
+/** Reads a path relative to the repo root, or an absolute path (LEARNING_RELEASE_FILE). */
+export const readPath = (path: string): string => readFileSync(resolve(REPO_ROOT, path), 'utf8');

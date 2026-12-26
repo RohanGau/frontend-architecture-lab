@@ -73,6 +73,18 @@ The JS and DSA playgrounds share one shell ([data-structure-and-algorithm ADR-00
 - Monaco loads only when the Code tab opens. Run and Tests bundle with esbuild-wasm and run in a Web Worker, so the static site runs edited code under the production CSP (`'wasm-unsafe-eval'`, `worker-src 'self' blob:`).
 - Each repo keeps a thin adapter (`App.tsx`, `api.ts`, `fsPlugin`) for its listing, run entry and extras. Change the shell in DSA, run its tests, then copy the folder: `rm -rf <js>/playground/shell && cp -R <dsa>/playground/src/shell <js>/playground/shell`.
 
+## Learning releases
+
+Titles, groups, order, progress, problem statements and notes can come from a versioned Learning release instead of `docs/` ([rohan-fullstack-lab ADR-0005](https://github.com/RohanGau/rohan-fullstack-lab/blob/main/docs/adr/0005-learning-content-lives-in-the-api-code-stays-in-git.md)). Code, tests and visualizers stay in git.
+
+- A GitHub Environment with the variable `LEARNING_USE_RELEASE` set to `true` builds from its track's current release (from `LEARNING_API_URL`): the `learning-release` CI job runs `fetch-learning-release.mjs` once (checksum-verified, retried while the API wakes) and uploads the file; `verify`, `vitals` and `deploy` download it and build with `LEARNING_RELEASE_FILE`, so the deployed build is the tested one. Pull requests and environments without the variable build from `docs/`.
+- After a release or rollback the API starts `ci.yml` with `workflow_dispatch` (input `learning`, the reason): on `main` from the production API, on `develop` from the stage API (`LEARNING_REBUILD_REF`). Its token needs only Actions read and write on the three site repos, not Contents.
+- JS and DSA: the status rows of `docs/TRACKER.md` stay in git after the switch-over. `scripts/gate.mjs` reads them to decide which tests block, and `gate.mjs check` fails when there are none. Readers see the release's progress; CI enforces the tracker.
+- Notes are Markdown edited in the admin panel: the playground shell (`shell/markdown.ts`) shows raw HTML as text and drops script links, and the LAB site renders no raw HTML. The CSP is the second layer.
+- Items join code by key: the unit folder relative to `problems/` (DSA) or `src/` (JS), or the topic slug (LAB).
+- JS and DSA: the `learning-code-report` job (pushes and rebuilds of `develop` and `main`, once the environment has `LEARNING_API_URL`) posts which units exist and whether their tests pass, signed in with a GitHub OIDC token. It does not need a release, so items can be reviewed before release 1. LAB has no runnable code and no such job.
+- `scripts/fetch-learning-release.mjs` and `scripts/learning-code-report.mjs` are the same in JS and DSA; the track and content root come from step `env`.
+
 ## Consistency check
 
 `pnpm consistency` in `frontend-architecture-lab` (`scripts/check-consistency.mjs`) diffs the shared files across the three repos (`.nvmrc`, `.prettierrc`, hooks, ignore-file base blocks, CI job layout, tool versions, the shared UI files, the playground shell (JS and DSA only), the brand icons (`shared/brand/` in LAB, `playground/public/` in JS and DSA, compared as bytes), `check-agents.mjs`, `AGENTS.md` skeleton, this file) and exits 1 on drift. It needs the repos side by side, so it is not part of `verify`. CI runs it in the `consistency` job of every `ci.yml` (siblings at `develop`, this repo at the commit under test); the job is not required and `deploy` does not wait for it, because a shared change lands one repo at a time. A red `consistency` run means "port this change to the siblings". Run it locally after changing anything listed here. Its `EXCEPTIONS` table mirrors the exceptions below.
@@ -87,4 +99,5 @@ Tests, an approach note (what, why, complexity and trade-offs, pitfalls) and a v
 - `pre-push` runs `pnpm check` plus `typecheck lint test build` only in the apps changed since upstream (`scripts/run-affected.mjs`, ADR-0003) instead of `pnpm verify`; CI `verify` runs everything.
 - A second CI file, `.gitlab-ci.yml`, exists and is kept in step by hand (ADR-0003); only GitHub deploys.
 - `deploy` runs the gated `pnpm lab:deploy`, not a single `wrangler deploy`.
+- No `learning-code-report` CI job: the architecture track has no runnable code; its fetch script lives in `site/scripts/`.
 - `pre-commit` and `lint-staged.config.mjs` also run `run-affected.mjs --staged typecheck lint` and `check-labs` (lab mounts); the Prettier entry is shared.
