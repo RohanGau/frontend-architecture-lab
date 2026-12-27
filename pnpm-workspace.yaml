@@ -9,19 +9,19 @@ catalog:
   '@types/node': ^26.6.12
   '@types/react': ^19.3.4
   '@types/react-dom': ^19.3.0
-  '@vitejs/plugin-react': ^6.3.1
+  '@vitejs/plugin-react': ^6.4.0
   axe-core: ^4.14.1
   eslint: ^9.39.5
   eslint-plugin-jsx-a11y: ^6.10.2
   eslint-plugin-react-hooks: ^5.2.0
   globals: ^16.5.0
-  jsdom: ^31.0.1
+  jsdom: ^31.3.0
   tailwindcss: ^4.3.5
   typescript: ^5.9.3
   typescript-eslint: ^8.76.0
   vitest: ^5.1.2
   vitest-axe: ^0.1.0
-  wrangler: ^4.175.0
+  wrangler: ^4.177.0
 
 # Install scripts pnpm may run; neither needs its own here.
 allowBuilds:
